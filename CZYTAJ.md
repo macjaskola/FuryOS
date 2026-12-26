@@ -40,7 +40,7 @@ FuryOS możesz też otworzyć w okienku na Macu z procesorem M1 lub nowszym. Pot
     ./uruchom.sh dysk     # z udawanym dyskiem, na którym możesz zainstalować system
     ./uruchom.sh nowy     # to samo, ale zaczyna od pustego dysku
 
-Zamiast budować obraz, możesz pobrać ten z końcówką `arm64` i wskazać go tak: `OBRAZ=~/Downloads/FuryOS-0.4.2-arm64.iso ./uruchom.sh`.
+Zamiast budować obraz, możesz pobrać ten z końcówką `arm64` i wskazać go tak: `OBRAZ=~/Downloads/FuryOS-0.4.3-arm64.iso ./uruchom.sh`.
 
 Okienko otwiera się małe. Rozciągnij je za róg albo naciśnij Command + F, a system sam dopasuje obraz.
 
