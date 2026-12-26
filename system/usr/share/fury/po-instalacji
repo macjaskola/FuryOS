@@ -2,7 +2,7 @@
 # Zamienia kopię z pendrive'a w zwykły system na dysku. Uruchamia to instalator.
 set -e
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin
-rm -f /etc/systemd/system/*/fury-live.service /etc/systemd/system/*/fury-straznik.service /etc/systemd/system/fury-live.service /etc/systemd/system/fury-straznik.service /usr/lib/fury/live /usr/lib/fury/zaufaj /usr/lib/fury/straznik /usr/share/fury/instaluj.desktop
+rm -f /etc/systemd/system/*/fury-live.service /etc/systemd/system/*/fury-straznik.service /etc/systemd/system/fury-live.service /etc/systemd/system/fury-straznik.service /usr/lib/fury/live /usr/lib/fury/instaluj /usr/lib/fury/zaufaj /usr/lib/fury/straznik /usr/share/fury/instaluj.desktop
 rm -rf /etc/systemd/system/apparmor.service.d
 apt-get purge -yq live-boot live-boot-initramfs-tools calamares
 apt-get autoremove --purge -yq

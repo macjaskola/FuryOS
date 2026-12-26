@@ -2,6 +2,6 @@
 Type=Directory
 Name=Websites
 Name[pl]=Strony WWW
-Comment=Looking for holes in sites
+Comment=Finding security holes in websites
 Comment[pl]=Szukanie dziur w stronach
 Icon=fury-kat-www

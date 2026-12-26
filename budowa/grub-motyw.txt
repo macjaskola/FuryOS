@@ -3,5 +3,5 @@ desktop-image-scale-method: "crop"
 title-text: ""
 terminal-font: "Unifont Regular 16"
 + boot_menu { left = 25% width = 50% top = 54% height = 30% item_font = "Inter Regular 18" item_color = "#C9CFDA" selected_item_color = "#FFFFFF" item_height = 38 item_padding = 14 item_spacing = 6 selected_item_pixmap_style = "wybor_*.png" scrollbar = false }
-+ label { left = 0 width = 100% top = 90% align = "center" color = "#9BA3B0" font = "Inter Regular 18" text = "Po wyjęciu pendrive'a wszystkie dane znikają" }
++ label { left = 0 width = 100% top = 90% align = "center" color = "#9BA3B0" font = "Inter Regular 18" text = "Po wyłączeniu komputera wszystkie dane znikają" }
 + progress_bar { id = "__timeout__" left = 40% width = 20% top = 85% height = 6 show_text = false fg_color = "#FF6A3D" bg_color = "#2B3039" border_color = "#2B3039" text = "" }

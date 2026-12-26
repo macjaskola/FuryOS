@@ -1,4 +1,4 @@
-// Same się instalują: poprawki bezpieczeństwa i zwykłe poprawki stabilnego Debiana i nowe wersje Brave.
+// Same się instalują: poprawki bezpieczeństwa, zwykłe poprawki stabilnego Debiana i nowe wersje Brave.
 Unattended-Upgrade::Origins-Pattern { "origin=Debian,codename=trixie,label=Debian-Security"; "origin=Debian,codename=trixie-security,label=Debian-Security"; "origin=Debian,codename=trixie,label=Debian"; "origin=Debian,codename=trixie-updates"; "origin=Brave Software"; };
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";

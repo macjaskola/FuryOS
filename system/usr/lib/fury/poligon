@@ -5,24 +5,31 @@ if [ "$1" != okno ]; then exec xfce4-terminal --title="$T" --icon=fury-poligon -
 Z=$'\e[1;38;2;255;106;61m'; S=$'\e[38;2;155;163;176m'; N=$'\e[0m'; O=docker.io/bkimminich/juice-shop:latest; A=http://localhost:3000
 koniec() { read -rsp $'\n  '"$(t "Naciśnij Enter, żeby zamknąć." "Press Enter to close.")" _; exit "$1"; }
 printf '\n  %s%s%s\n%s\n\n' "$Z" "$T" "$N" "$(t "  Sklep internetowy z celowo zostawionymi dziurami, do ćwiczenia ataków.
-  Działa tylko na Twoim komputerze, więc możesz go legalnie atakować." "  An online shop with holes left in on purpose, for practicing attacks.
+  Działa tylko na Twoim komputerze, więc możesz go legalnie atakować." "  An online shop with security holes left in on purpose, for practicing attacks.
   It runs only on your computer, so attacking it is legal.")"
 if ! podman image exists $O; then
 	wolne=$(df -m --output=avail "$HOME" | tail -1 | tr -d " ")
-	[ "$wolne" -gt 1500 ] || { t "  Za mało wolnego miejsca (jest $wolne MB, potrzeba 1500).
-  Z pendrive'a wszystko trzymane jest w pamięci.
-  Zainstaluj FuryOS na dysku albo użyj komputera z większą pamięcią." "  Not enough free space ($wolne MB, 1500 needed).
-  On a USB stick everything is kept in memory.
-  Install FuryOS on a disk or use a computer with more memory."; echo; koniec 1; }
-	printf '  %s%s%s\n\n' "$S" "$(t "Pierwszy raz: pobieram sklep z internetu, około 200 MB." "First run: downloading the shop, about 200 MB.")" "$N"; podman pull $O || { printf '\n  %s\n' "$(t "Nie udało się pobrać. Sprawdź połączenie z internetem." "The download failed. Check your internet connection.")"; koniec 1; }
+	if [ "$wolne" -le 1500 ]; then
+		printf '  %s\n' "$(t "Za mało wolnego miejsca: jest $wolne MB, a potrzeba 1500." "Not enough free space: there are $wolne MB, and 1500 are needed.")"
+		if grep -qw boot=live /proc/cmdline; then printf '  %s\n  %s\n' "$(t "System z pendrive'a trzyma wszystko w pamięci." "The USB version keeps everything in memory.")" "$(t "Zainstaluj FuryOS na dysku albo użyj komputera z większą pamięcią." "Install FuryOS on a disk or use a computer with more memory.")"
+		else printf '  %s\n' "$(t "Usuń niepotrzebne pliki i spróbuj jeszcze raz." "Delete files you don't need and try again.")"; fi; koniec 1
+	fi
+	printf '  %s%s%s\n\n' "$S" "$(t "Pierwszy raz: pobieram sklep z internetu, około 200 MB." "First run: downloading the shop, about 200 MB.")" "$N"; podman pull $O || { printf '\n  %s\n' "$(t "Nie udało się pobrać sklepu. Sprawdź połączenie z internetem." "The shop couldn't be downloaded. Check your internet connection.")"; koniec 1; }
 fi
-podman rm -f poligon >/dev/null 2>&1; podman run -d --rm --name poligon -p 127.0.0.1:3000:3000 $O >/dev/null || koniec 1
-trap 'podman stop -t 2 poligon >/dev/null 2>&1' EXIT
+podman rm -f poligon >/dev/null 2>&1; podman run -d --name poligon -p 127.0.0.1:3000:3000 $O >/dev/null || koniec 1
+# zamknięcie okna krzyżykiem ubija wszystko, co w nim działa, więc sprzątanie odłączamy od okna
+trap 'setsid -f podman rm -f -t 2 poligon >/dev/null 2>&1' EXIT; trap 'exit 0' HUP TERM
 for _ in $(seq 60); do curl -fso /dev/null $A && break; sleep 1; done
-curl -fso /dev/null $A || { echo "  $(t "Sklep nie wystartował." "The shop did not start.")"; koniec 1; }
+curl -fso /dev/null $A || { echo "  $(t "Sklep się nie uruchomił. Zamknij to okno i spróbuj jeszcze raz." "The shop didn't start. Close this window and try again.")"; koniec 1; }
 (xdg-open $A >/dev/null 2>&1 &)
 printf '\n  %s %s%s%s\n%s\n' "$(t "Działa pod adresem" "Running at")" "$Z" "$A" "$N" "$(t "  Pierwsze zadanie: znajdź ukrytą stronę z listą wyzwań (podpowiedź: score-board).
 
   Zamknięcie tego okna wyłącza Poligon." "  First task: find the hidden page with the list of challenges (hint: score-board).
 
-  Closing this window shuts the Training Ground down.")"; koniec 0
+  Closing this window shuts the Training Ground down.")"
+printf '\n  %s' "$(t "Naciśnij Enter, żeby zamknąć." "Press Enter to close.")"
+while :; do
+	read -rst 5 _; [ $? -gt 128 ] || exit 0   # Enter albo zamknięte okno
+	# od tysięcy zapytań sklepowi kończy się pamięć i pada, więc włączamy go od nowa
+	curl -m 5 -so /dev/null $A || [ "$(podman inspect -f '{{.State.Running}}' poligon)" = true ] || { printf '\n  %s' "$(t "Sklep padł, bo dostał za dużo zapytań. Włączam go od nowa." "The shop crashed under too many requests. Starting it again.")"; podman start poligon >/dev/null 2>&1; }
+done

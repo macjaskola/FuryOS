@@ -20,17 +20,17 @@ echo fury > /etc/hostname; printf '127.0.0.1\tlocalhost\n127.0.1.1\tfury\n::1\tl
 podmien() { dpkg-divert --quiet --local --rename --divert "$1.debian" --add "$1"; }
 podmien /usr/lib/os-release
 cat > /usr/lib/os-release <<'X'
-PRETTY_NAME="FuryOS 0.4.2"
+PRETTY_NAME="FuryOS 0.4.3"
 NAME="FuryOS"
 VERSION_ID="13"
-VERSION="0.4.2 (na bazie Debian 13 trixie)"
+VERSION="0.4.3 (na bazie Debian 13 trixie)"
 VERSION_CODENAME=trixie
 DEBIAN_CODENAME=trixie
 ID=furyos
 ID_LIKE=debian
 LOGO=fury
 X
-printf 'FuryOS 0.4.2 \\n \\l\n\n' > /etc/issue; : > /etc/motd
+printf 'FuryOS 0.4.3 \\n \\l\n\n' > /etc/issue; : > /etc/motd
 podmien /usr/share/backgrounds/xfce/xfce-x.svg; ln -s /usr/share/fury/tapeta.svg /usr/share/backgrounds/xfce/xfce-x.svg   # tylko dla monitora podłączonego później; pierwszą tapetę ustawia xfce4-desktop.xml
 # --- zabezpieczenia
 passwd -l root >/dev/null
@@ -54,6 +54,10 @@ GRUB_DISTRIBUTOR=Debian
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 plymouth.ignore-serial-consoles slab_nomerge page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none"
 GRUB_CMDLINE_LINUX=""
 GRUB_DISABLE_OS_PROBER=false
+# w samym menu ma być nasza nazwa
+case "$0" in *grub-mkconfig) GRUB_DISTRIBUTOR=FuryOS;; esac
+# obok jest drugi system, np. Windows: pokaż menu, żeby dało się go wybrać
+if [ -n "$(os-prober 2>/dev/null)" ]; then GRUB_TIMEOUT=5; GRUB_TIMEOUT_STYLE=menu; fi
 X
 plymouth-set-default-theme fury
 printf 'MODULES=most\nCOMPRESS=zstd\n' > /etc/initramfs-tools/conf.d/fury
@@ -121,7 +125,7 @@ P
 # --- nie marnujemy RAM-u: Bluetooth tylko gdy jest w komputerze, sklep z programami dopiero po kliknięciu
 A=/etc/xdg/fury/autostart; mkdir -p $A
 for f in org.gnome.Software print-applet; do printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' $f > $A/$f.desktop; done
-printf '[Desktop Entry]\nType=Application\nName=Bluetooth\nExec=sh -c "[ -d /sys/class/bluetooth/hci0 ] \\\\&\\\\& exec blueman-applet"\nOnlyShowIn=XFCE;\n' > $A/blueman.desktop
+printf '[Desktop Entry]\nType=Application\nName=Bluetooth\nExec=sh -c "[ -d /sys/class/bluetooth/hci0 ] && exec blueman-applet"\nOnlyShowIn=XFCE;\n' > $A/blueman.desktop
 mkdir -p /etc/systemd/system/blueman-mechanism.service.d; printf '[Unit]\nConditionPathExists=/sys/class/bluetooth/hci0\n' > /etc/systemd/system/blueman-mechanism.service.d/fury.conf
 # --- instalator po angielsku: ta sama oprawa, inne slajdy
 B=/etc/calamares/branding; cp -r $B/fury $B/fury-en; sed -i 's/^componentName: .*/componentName: fury-en/' $B/fury-en/branding.desc; sed -i 's/"Szczegóły"/"Details"/' $B/fury-en/stylesheet.qss; for i in 1 2 3; do mv $B/fury-en/slajd$i-en.png $B/fury-en/slajd$i.png; rm $B/fury/slajd$i-en.png; done

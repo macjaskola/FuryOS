@@ -1,6 +1,6 @@
 """Uruchamia przykład każdego narzędzia z menu (oprócz tych do Poligonu) i pokazuje te, które się wykładają. przyklady.py [www]
 www: tylko narzędzia do stron, na próbnym serwerze zamiast Poligonu"""
-import os, re, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pc import PC, PROJ
+import os, re, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pc import PC
 p = PC("arm64", ram=2048, smp=4)
 try:
     p.konsola(60); p.pierwsze(); p.pulpit(60); time.sleep(2)

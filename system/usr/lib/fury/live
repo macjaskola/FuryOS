@@ -9,7 +9,7 @@ kom() { plymouth display-message --text="$1" 2>/dev/null || echo "$1" > /dev/con
 cisza() { plymouth hide-message --text="$1" 2>/dev/null || true; }
 # pyta na ekranie startowym, a gdy go nie ma (tryb bezpieczny), na zwykłej konsoli
 pytaj() { if plymouth --ping 2>/dev/null; then plymouth ask-for-password --prompt="$1"; else systemd-ask-password --timeout=0 "$1"; fi; }
-O=$(t "System działa tylko w pamięci. Po wyjęciu pendrive'a znika wszystko, razem z hasłem." "Runs in memory only. Unplug the USB stick and everything is gone, password included."); kom "$O"
+O=$(t "System działa tylko w pamięci. Po wyłączeniu komputera znika wszystko, razem z hasłem." "The system runs in memory only. Shut down and everything is gone, password included."); kom "$O"
 while :; do
 	a=$(pytaj "$(t "Ustaw hasło (co najmniej 8 znaków)" "Set a password (at least 8 characters)")") || { sleep 1; continue; }
 	if [ ${#a} -lt 8 ]; then kom "$(t "Hasło jest za krótkie. Wpisz co najmniej 8 znaków." "That password is too short. Use at least 8 characters.")"; continue; fi

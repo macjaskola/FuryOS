@@ -6,6 +6,7 @@ from gi.repository import GLib, Gtk
 PL = GLib.get_language_names()[0].startswith("pl")
 def T(pl, en): return pl if PL else en
 LIVE = "boot=live" in open("/proc/cmdline").read()
+SIEC = T("Nie udało się. Sprawdź połączenie z internetem i spróbuj jeszcze raz.", "That didn't work. Check your internet connection and try again.")
 def cmd(*a, limit=20):
     try: r = subprocess.run(a, capture_output=True, text=True, timeout=limit, env={**os.environ, "LC_ALL": "C"}); return r.returncode, r.stdout
     except (OSError, subprocess.TimeoutExpired): return 1, ""
@@ -33,12 +34,12 @@ def zapora():
     return ok, T("Zapora sieciowa", "Firewall"), T("Blokuje połączenia przychodzące z sieci.", "Blocks incoming connections from the network.") if ok else T("Wyłączona. Inne urządzenia w sieci mogą łączyć się z tym komputerem.", "Off. Other devices on the network can connect to this computer."), [(T("Reguły", "Rules"), lambda o: o.uruchom("gufw")), (ok, lambda o, wl: o.admin("zapora-wlacz" if wl else "zapora-wylacz"))]
 def aktualizacje():
     if LIVE: return None, T("Aktualizacje", "Updates"), T("Wersja z pendrive'a się nie aktualizuje. Zainstaluj system na dysku albo nagraj nowszy obraz.", "The USB version doesn't update itself. Install the system on a disk or write a newer image."), [(T("Sprawdź nowe", "Check for new"), ile_poprawek)], ["pendrive"]
-    auto = cmd("systemctl", "is-enabled", "-q", "apt-daily-upgrade.timer")[0] == 0; st = [(T("Sprawdź teraz", "Check now"), lambda o: o.admin("aktualizuj")), (auto, lambda o, wl: o.admin("auto-wlacz" if wl else "auto-wylacz"))]
+    auto = cmd("systemctl", "is-enabled", "-q", "apt-daily-upgrade.timer")[0] == 0; st = [(T("Zaktualizuj teraz", "Update now"), lambda o: o.admin("aktualizuj", gotowe=T("Gotowe, system jest aktualny.", "Done, the system is up to date."), zle=SIEC, czekaj=T("Pobieram i instaluję aktualizacje. To może potrwać kilka minut.", "Downloading and installing updates. This can take a few minutes."))), (auto, lambda o, wl: o.admin("auto-wlacz" if wl else "auto-wylacz"))]
     try: d = (time.time() - os.path.getmtime("/var/lib/apt/periodic/update-success-stamp")) / 86400
     except OSError: d = None
     if os.path.exists("/run/reboot-required"): return None, T("Aktualizacje", "Updates"), T("Zainstalowane. Uruchom komputer ponownie, żeby zaczęły działać.", "Installed. Restart the computer to finish."), st
-    if not auto: return False, T("Aktualizacje", "Updates"), T("Nie instalują się same. Sprawdzaj je ręcznie.", "Not automatic. Check for them yourself."), st
-    if d is None: return None, T("Aktualizacje", "Updates"), T("Jeszcze nie sprawdzono. Zainstalują się same, gdy będzie internet.", "Not checked yet. They install themselves once you're online."), st
+    if not auto: return False, T("Aktualizacje", "Updates"), T("Nie instalują się same. Pamiętaj, żeby robić to ręcznie.", "They don't install themselves. Remember to do it yourself."), st
+    if d is None: return None, T("Aktualizacje", "Updates"), T("System jeszcze ich nie sprawdzał. Zainstalują się same, gdy będzie internet.", "Not checked yet. They install themselves once you're online."), st
     return d < 7, T("Aktualizacje", "Updates"), T(f"Instalują się same. Ostatnie sprawdzenie: {'dzisiaj' if d < 1 else 'wczoraj' if d < 2 else f'{int(d)} dni temu'}.", f"Automatic. Last checked: {'today' if d < 1 else 'yesterday' if d < 2 else f'{int(d)} days ago'}."), st
 def dysk():
     if LIVE: return True, T("Twoje pliki", "Your files"), T("Są tylko w pamięci. Znikną po wyłączeniu komputera albo wyjęciu pendrive'a.", "Kept in memory only. They're gone when you shut down or unplug the USB stick."), [(T("Zainstaluj na dysku", "Install on a disk"), lambda o: o.uruchom("/usr/lib/fury/instaluj"))]
@@ -47,16 +48,17 @@ def dysk():
 def apparmor():
     ok = czyt("/sys/module/apparmor/parameters/enabled").startswith("Y") and cmd("systemctl", "is-active", "-q", "apparmor")[0] == 0
     return ok, T("Ochrona programów", "App protection"), T("AppArmor ogranicza wybranym programom dostęp do plików i systemu.", "AppArmor limits what selected apps can do with your files and system.") if ok else T("Wyłączona.", "Off."), [(T("Pokaż listę", "Show list"), lambda o: o.pokaz_admin(T("Chronione programy", "Protected apps"), T("Tym programom i usługom AppArmor ogranicza dostęp do plików i systemu.", "AppArmor limits what these apps and services can do with your files and system."), "apparmor"))]
-CZASY = (("1", T("po 1 minucie", "after 1 minute")), ("5", T("po 5 minutach", "after 5 minutes")), ("10", T("po 10 minutach", "after 10 minutes")), ("30", T("po 30 minutach", "after 30 minutes")), ("0", T("tylko ręcznie", "only by hand")))
+CZASY = (("1", T("po 1 minucie", "after 1 minute")), ("5", T("po 5 minutach", "after 5 minutes")), ("10", T("po 10 minutach", "after 10 minutes")), ("30", T("po 30 minutach", "after 30 minutes")), ("0", T("tylko ręcznie", "only manually")))
 def ekran():
     ok = xf("/lock/enabled", "true") == "true"; m = xf("/saver/idle-activation/delay", "5") if xf("/saver/idle-activation/enabled", "true") == "true" and xf("/saver/enabled", "true") == "true" else "0"
     if cmd("pgrep", "-u", str(os.getuid()), "-f", "^(/usr/bin/)?xfce4-screensaver( |$)")[0]: return None, T("Blokada ekranu", "Screen lock"), T("Nie działa. Wyloguj się i zaloguj ponownie.", "Not working. Log out and log back in."), [], ["blokada-program"]
+    czasy = CZASY if m in dict(CZASY) else ((m, T(f"po {m} minutach", f"after {m} minutes")),) + CZASY   # czas wybrany w ustawieniach wygaszacza
     def czas(o, v):
         if v != "0": xf_ustaw("/saver/idle-activation/delay", "int", v)
         xf_ustaw("/saver/idle-activation/enabled", "bool", "true" if v != "0" else "false"); o.odswiez()
     def przelacz(o, wl): xf_ustaw("/lock/enabled", "bool", "true" if wl else "false"); o.odswiez()
     op = (T("Skrót Windows + L blokuje ekran od razu.", "Windows + L locks the screen right away.") if m != "0" else T("Ekran nie zablokuje się sam. Użyj skrótu Windows + L.", "The screen won't lock by itself. Use Windows + L.")) if ok else T("Wyłączona. Każdy, kto podejdzie do komputera, zobaczy Twoje pliki.", "Off. Anyone who walks up to the computer can see your files.")
-    return (ok and m != "0") or None, T("Blokada ekranu", "Screen lock"), op, [(CZASY, m, czas)] * ok + [(ok, przelacz)], ["blokada-recznie" if ok else "blokada-wylaczona"]
+    return (ok and m != "0") or None, T("Blokada ekranu", "Screen lock"), op, [(czasy, m, czas)] * ok + [(ok, przelacz)], ["blokada-recznie" if ok else "blokada-wylaczona"]
 def nasluch():
     r, t = cmd("ss", "-tulnH")
     if r: return None, T("Otwarte porty", "Open ports"), T("Nie udało się tego sprawdzić.", "This couldn't be checked."), [], ["porty-nieznane"]
@@ -64,11 +66,11 @@ def nasluch():
     op = T("Brak. Żaden program nie czeka na połączenia z sieci.", "None. No app is waiting for connections from the network.") if not porty else T("Liczba", "Count") + f": {len(porty)}. " + (T("Zapora je blokuje, chyba że masz dla nich regułę.", "The firewall blocks them unless you've added a rule.") if z else T("Widać je z sieci.", "They're visible from the network."))
     return not porty or z or None, T("Otwarte porty", "Open ports"), op, [(T("Pokaż programy", "Show apps"), lambda o: o.pokaz_admin(T("Programy czekające na połączenia", "Apps waiting for connections"), T("Adres 127.0.0.1 oznacza, że program widać tylko z tego komputera.", "The address 127.0.0.1 means the app is only visible from this computer."), "nasluch"))], ["port " + x for x in porty]
 def secureboot():
-    if not os.path.isdir("/sys/firmware/efi"): return None, T("Bezpieczny rozruch", "Secure Boot"), T("Ten komputer go nie obsługuje. W starszym sprzęcie to normalne.", "This computer doesn't support it. That's normal for older hardware."), []
+    if not os.path.isdir("/sys/firmware/efi"): return None, T("Bezpieczny rozruch", "Secure Boot"), T("Komputer uruchomił system w trybie BIOS, a ten go nie obsługuje. W starszym sprzęcie to normalne.", "This computer started in BIOS mode, which doesn't support it. That's normal for older hardware."), []
     e = "/sys/firmware/efi/efivars"; d = [f for f in (os.listdir(e) if os.path.isdir(e) else []) if f.startswith("SecureBoot-")]
     try: ok = open(f"{e}/{d[0]}", "rb").read()[-1:] == b"\1"
     except (OSError, IndexError): ok = False
-    return ok or None, T("Bezpieczny rozruch", "Secure Boot"), T("Komputer nie uruchomi podmienionego programu startowego.", "The computer won't start a tampered boot program.") if ok else T("Wyłączony. Włącz „Secure Boot” w ustawieniach płyty głównej.", "Off. Turn on “Secure Boot” in the motherboard settings."), [(T("Otwórz ustawienia płyty", "Open board settings"), uefi)]
+    return ok or None, T("Bezpieczny rozruch", "Secure Boot"), T("Komputer nie uruchomi podmienionego programu startowego.", "The computer won't run a boot loader that has been tampered with.") if ok else T("Wyłączony. Włącz „Secure Boot” w ustawieniach płyty głównej.", "Off. Turn on “Secure Boot” in the motherboard settings."), [(T("Otwórz ustawienia płyty", "Open board settings"), uefi)]
 SPR = (konta, zapora, aktualizacje, dysk, apparmor, ekran, nasluch, secureboot)
 
 # --- okienka z pytaniami
@@ -87,12 +89,12 @@ def haslo_konta(o):
     if x: o.admin("haslo", x[0] + "\n", T("Hasło konta zmienione.", "Account password changed."))
 def haslo_dysku(o):
     x = pytaj_hasla(o, T("Nowe hasło dysku", "New disk password"), T("Tym hasłem odblokowujesz dysk po włączeniu komputera. Zapisz je w bezpiecznym miejscu: nie da się go odzyskać.", "You use it to unlock the disk when the computer starts. Write it down somewhere safe: it can't be recovered."), (T("Obecne hasło dysku", "Current disk password"), T("Nowe hasło", "New password"), T("Jeszcze raz", "Once more")))
-    if x: o.admin("haslo-dysku", x[0] + "\n" + x[1] + "\n", T("Hasło dysku zmienione. Zadziała od następnego włączenia.", "Disk password changed. Use it from the next start."), T("Nie udało się, nadal obowiązuje stare hasło. Sprawdź, czy dobrze je wpisujesz.", "That didn't work and the old password still applies. Check that you typed it correctly."))
+    if x: o.admin("haslo-dysku", x[0] + "\n" + x[1] + "\n", T("Hasło dysku zmienione. Podasz je przy następnym włączeniu komputera.", "Disk password changed. You'll need it the next time the computer starts."), T("Nie udało się, nadal obowiązuje stare hasło. Sprawdź, czy dobrze je wpisujesz.", "That didn't work and the old password still applies. Check that you typed it correctly."))
 def uefi(o):
-    d = Gtk.MessageDialog(transient_for=o, modal=True, message_type=Gtk.MessageType.QUESTION, text=T("Uruchomić komputer ponownie?", "Restart the computer?"), secondary_text=T("Otworzą się ustawienia płyty głównej. Opcji „Secure Boot” szukaj zwykle w zakładce Security albo Boot. Zapisz najpierw swoją pracę.", "The motherboard settings will open. “Secure Boot” is usually under Security or Boot. Save your work first.") + (T(" System działa z pamięci, więc wszystkie pliki znikną.", " The system runs from memory, so all files will be lost.") if LIVE else "")); d.add_button(T("Anuluj", "Cancel"), Gtk.ResponseType.CANCEL); d.add_button(T("Uruchom ponownie", "Restart"), Gtk.ResponseType.OK)
+    d = Gtk.MessageDialog(transient_for=o, modal=True, message_type=Gtk.MessageType.QUESTION, text=T("Uruchomić komputer ponownie?", "Restart the computer?"), secondary_text=T("Otworzą się ustawienia płyty głównej. Opcja „Secure Boot” jest zwykle w zakładce Security albo Boot. Najpierw zapisz otwarte pliki.", "The motherboard settings will open. “Secure Boot” is usually under Security or Boot. Save your open files first.") + (T(" System działa z pamięci, więc wszystkie pliki znikną.", " The system runs from memory, so all files will be lost.") if LIVE else "")); d.add_button(T("Anuluj", "Cancel"), Gtk.ResponseType.CANCEL); d.add_button(T("Uruchom ponownie", "Restart"), Gtk.ResponseType.OK)
     r = d.run(); d.destroy()
     if r == Gtk.ResponseType.OK: o.admin("uefi", zle=T("Nie da się ich stąd otworzyć. Uruchom komputer ponownie i naciskaj F2 albo Delete.", "They can't be opened from here. Restart the computer and keep pressing F2 or Delete."))
-def ile_poprawek(o): o.admin("ile-poprawek", gotowe=lambda t: T("Nowych aktualizacji od wydania tej wersji", "New updates since this version came out") + f": {t.strip() or '0'}.")
+def ile_poprawek(o): o.admin("ile-poprawek", gotowe=lambda t: T("Nowych aktualizacji od wydania tej wersji", "New updates since this version came out") + f": {t.strip() or '0'}.", zle=SIEC)
 
 def tarcza(nazwa, szara):
     """Szara tarcza: ostrzeżenie jest, ale użytkownik postanowił je ignorować."""
@@ -127,9 +129,9 @@ class Okno(Gtk.Window):
     def uruchom(s, *a):
         try: subprocess.Popen(a, start_new_session=True)
         except OSError: s.stan.set_text(T("Nie udało się uruchomić programu.", "The app didn't start."))
-    def admin(s, co, wejscie="", gotowe=T("Gotowe.", "Done."), zle=T("Nie udało się. Sprawdź połączenie z internetem i spróbuj ponownie.", "That didn't work. Check your internet connection and try again."), po=None):
+    def admin(s, co, wejscie="", gotowe=T("Gotowe.", "Done."), zle=T("Nie udało się. Spróbuj jeszcze raz.", "That didn't work. Try again."), po=None, czekaj=T("Chwila...", "One moment...")):
         """Każda zmiana idzie przez jeden program z krótką listą dozwolonych czynności i wymaga hasła."""
-        s.lista.set_sensitive(False); s.kr.start(); s.stan.set_text(T("Chwila...", "One moment..."))
+        s.lista.set_sensitive(False); s.kr.start(); s.stan.set_text(czekaj)
         def tlo():
             r = subprocess.run(["pkexec", "/usr/lib/fury/admin", co], input=wejscie, capture_output=True, text=True); GLib.idle_add(koniec, r)
         def koniec(r):

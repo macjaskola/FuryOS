@@ -2,7 +2,7 @@
 # Jedyne czynności administratora, o które może poprosić Centrum Furii. Hasła przychodzą wejściem, więc nie widać ich na liście programów.
 PATH=/usr/sbin:/usr/bin; export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8; umask 077
 case "$1" in
-	aktualizuj) apt-get update -q >&2 && exec apt-get full-upgrade -yq >&2;;
+	aktualizuj) O="-o DPkg::Lock::Timeout=300"; apt-get $O update -q >&2 && exec apt-get $O full-upgrade -yq >&2;;   # czeka, jeśli system właśnie sam się aktualizuje
 	ile-poprawek) L=$(mktemp -d); chmod 755 "$L"; trap 'rm -rf "$L"' EXIT; O="-o Dir::State::lists=$L -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache="   # osobna kopia list, systemowych nie ruszamy
 		apt-get $O update -q >&2 || exit 1; apt-get $O -s full-upgrade | grep -c '^Inst'; exit 0;;
 	auto-wlacz) exec systemctl enable --now apt-daily.timer apt-daily-upgrade.timer;;

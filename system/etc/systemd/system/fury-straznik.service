@@ -1,6 +1,8 @@
 [Unit]
-Description=Gasi komputer po wyjeciu pendrive'a
+Description=Gasi komputer po wyjęciu pendrive'a
 ConditionKernelCommandLine=boot=live
+# przy starcie w całości z pamięci pendrive można wyjąć
+ConditionKernelCommandLine=!toram
 [Service]
 ExecStart=/usr/lib/fury/straznik
 OOMScoreAdjust=-1000

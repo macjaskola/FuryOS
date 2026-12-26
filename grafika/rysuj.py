@@ -78,11 +78,11 @@ zapisz("boot/grub-fury/tlo.png", S(1024, 768, f'<rect width="1024" height="768" 
 for n, w in (("c", 8), ("w", 3), ("e", 3)): zapisz(f"boot/grub-fury/wybor_{n}.png", S(w, 38, f'<rect width="{w}" height="38" fill="{ZAR if n == "w" else "#262A32"}"/>'))
 B = "etc/calamares/branding/fury"
 zapisz(f"{B}/logo.png", S(200, 200, znak(10, 10, 180)), 160, 160); zapisz(f"{B}/ikona.png", S(100, 100, znak(0, 0, 100)), 64, 64); zapisz(f"{B}/powitanie.png", S(560, 300, znak(180, 0, 200) + napis(280, 280, 60, kotwica="middle")))
-SL = {"": (("Twoje pliki są zaszyfrowane", ("Bez hasła do dysku nikt ich nie odczyta, nawet po wyjęciu dysku z komputera.", "Zapisz to hasło w bezpiecznym miejscu, bo nie da się go odzyskać.")),
+SL = {"": (("Szyfrowanie chroni Twoje pliki", ("Bez hasła nikt nie odczyta zaszyfrowanego dysku, nawet po wyjęciu go z komputera.", "Zapisz to hasło w bezpiecznym miejscu, bo nie da się go odzyskać.")),
           ("70 narzędzi do nauki", ("Każde ma opis po polsku i gotowy przykład. W menu są ułożone tematami.", "Zacznij od Poligonu, czyli dziurawego sklepu, który możesz legalnie atakować.")),
           ("Aktualizacje instalują się same", ("System codziennie pobiera poprawki bezpieczeństwa z Debiana.", "Zabezpieczenia sprawdzisz i zmienisz w Centrum Furii."))),
-      "-en": (("Your files are encrypted", ("Nobody can read them without the disk password, even if they take the disk out.", "Write the password down somewhere safe: it can't be recovered.")),
-          ("70 tools for learning", ("Each one has a description and a ready example. The menu sorts them by topic.", "Start with the Training Ground, a shop full of holes that you can legally attack.")),
+      "-en": (("Encryption protects your files", ("Nobody can read an encrypted disk without its password, even if they take it out.", "Write the password down somewhere safe: it can't be recovered.")),
+          ("70 tools for learning", ("Each one has a description and a ready example. The menu sorts them by topic.", "Start with the Training Ground, an online shop full of security holes that you can legally attack.")),
           ("Updates install themselves", ("The system downloads Debian's security fixes every day.", "Check and change your protection in Fury Center.")))}
 for j, sl in SL.items():
     for i, (t, op) in enumerate(sl): zapisz(f"{B}/slajd{i+1}{j}.png", S(840, 490, f'<rect width="840" height="490" fill="{TLO}"/>{znak(335, 60, 170)}<text x="420" y="300" text-anchor="middle" {F} font-weight="700" font-size="28" letter-spacing="-.5" fill="{TEKST}">{t}</text>' + "".join(f'<text x="420" y="{342+k*26}" text-anchor="middle" {F} font-size="16" fill="{CICHY}">{l}</text>' for k, l in enumerate(op))))

@@ -3,39 +3,39 @@ siec	nmap	Nmap	Pokazuje urządzenia i usługi w sieci. Zacznij od niego.	nmap -s
 siec	masscan	Masscan	Bardzo szybko szuka otwartych portów w dużych sieciach.	sudo masscan 127.0.0.1 -p80,443,3000	Finds open ports across large networks very quickly.
 siec	arp-scan	arp-scan	Wypisuje wszystkie urządzenia w Twojej sieci domowej.	sudo arp-scan --localnet	Lists every device on your home network.
 siec	netdiscover	netdiscover	Wykrywa urządzenia w sieci lokalnej.	sudo netdiscover -r 192.168.1.0/24	Detects devices on the local network.
-siec	hping3	hping3	Wysyła pakiety złożone według Twoich ustawień. Przydaje się do testowania zapory.	sudo hping3 -S -p 3000 -c 3 localhost	Sends packets built to your settings. Handy for testing a firewall.
+siec	hping3	hping3	Wysyła pakiety złożone według Twoich ustawień. Przydaje się do testowania zapory.	sudo hping3 -S -p 3000 -c 3 localhost	Sends packets you build yourself. Handy for testing a firewall.
 siec	ncat	Ncat	Łączy się z dowolnym portem albo sam go otwiera.	ncat -v localhost 3000	Connects to any port or opens one itself.
 siec	dnsrecon	dnsrecon	Zbiera wpisy DNS domeny.	dnsrecon -d example.com	Collects a domain's DNS records.
 siec	dnsenum	dnsenum	Szuka poddomen i serwerów pocztowych domeny.	dnsenum example.com	Finds a domain's subdomains and mail servers.
 siec	fierce	fierce	Szuka poddomen i sąsiednich adresów.	fierce --domain example.com	Finds subdomains and neighboring addresses.
 siec	whois	whois	Sprawdza, na kogo zarejestrowana jest domena.	whois example.com	Checks who a domain is registered to.
-siec	recon-ng	recon-ng	Zbiera publicznie dostępne informacje. Składa się z modułów.	recon-ng	Collects publicly available information. Made up of modules.
+siec	recon-ng	recon-ng	Zbiera publicznie dostępne informacje. Moduły dodasz w nim poleceniem marketplace.	recon-ng	Collects publicly available information. Add modules with its marketplace command.
 siec	sublist3r	Sublist3r	Szuka poddomen w wyszukiwarkach.	sublist3r -d example.com	Finds subdomains through search engines.
 siec	sherlock	Sherlock	Sprawdza, w jakich serwisach istnieje dana nazwa użytkownika.	sherlock --help	Checks which sites have a given username.
 siec	smbclient	smbclient	Przegląda udostępnione foldery Windows.	smbclient -L 192.168.1.10 -N	Browses shared Windows folders.
 siec	smbmap	smbmap	Pokazuje, do których folderów Windows masz dostęp.	smbmap -H 127.0.0.1	Shows which Windows folders you can access.
 siec	onesixtyone	onesixtyone	Sprawdza hasła SNMP w routerach i drukarkach.	onesixtyone 127.0.0.1	Checks SNMP passwords on routers and printers.
-www	whatweb	WhatWeb	Rozpoznaje, na czym działa strona.	whatweb http://localhost:3000	Recognizes what a site runs on.
+www	whatweb	WhatWeb	Rozpoznaje, jakie programy obsługują stronę.	whatweb http://localhost:3000	Identifies the software a site runs on.
 www	nikto	Nikto	Szuka znanych błędów i zapomnianych plików na serwerze WWW.	nikto -h http://localhost:3000	Looks for known bugs and forgotten files on a web server.
-www	sqlmap	sqlmap	Sprawdza, czy strona jest podatna na SQL injection.	sqlmap -u "http://localhost:3000/rest/products/search?q=1" --batch	Checks whether a site is open to SQL injection.
-www	gobuster	Gobuster	Zgaduje ukryte podstrony i katalogi.	gobuster dir -u http://localhost:3000 -w /usr/share/dirb/wordlists/common.txt --exclude-length 0	Guesses hidden pages and directories.
-www	ffuf	ffuf	Bardzo szybko zgaduje adresy i parametry.	ffuf -u http://localhost:3000/FUZZ -w /usr/share/dirb/wordlists/common.txt	Guesses addresses and parameters very quickly.
-www	wfuzz	Wfuzz	Podstawia słowa z listy w dowolne miejsce zapytania.	wfuzz -w /usr/share/dirb/wordlists/common.txt --hc 404 http://localhost:3000/FUZZ	Puts words from a list anywhere in a request.
-www	dirb	DIRB	Szuka ukrytych katalogów. Ma gotowe listy słów.	dirb http://localhost:3000	Finds hidden directories. Comes with wordlists.
-www	dirsearch	dirsearch	Szuka katalogów i plików. Ma własną listę słów.	dirsearch -u http://localhost:3000	Finds directories and files. Has its own wordlist.
+www	sqlmap	sqlmap	Sprawdza, czy strona jest podatna na SQL injection.	sqlmap -u "http://localhost:3000/rest/products/search?q=1" --batch	Checks whether a site is vulnerable to SQL injection.
+www	gobuster	Gobuster	Zgaduje ukryte podstrony i katalogi.	gobuster dir -u http://localhost:3000 -w /usr/share/dirb/wordlists/small.txt --exclude-length $(curl -s http://localhost:3000/nic | wc -c)	Guesses hidden pages and directories.
+www	ffuf	ffuf	Bardzo szybko zgaduje adresy i parametry.	ffuf -ac -t 10 -u http://localhost:3000/FUZZ -w /usr/share/dirb/wordlists/small.txt	Guesses addresses and parameters very quickly.
+www	wfuzz	Wfuzz	Podstawia słowa z listy w dowolne miejsce zapytania.	wfuzz -w /usr/share/dirb/wordlists/small.txt --hh BBB http://localhost:3000/FUZZ{nic}	Puts words from a list anywhere in a request.
+www	dirb	DIRB	Szuka ukrytych katalogów. Ma gotowe listy słów.	dirb http://localhost:3000 /usr/share/dirb/wordlists/small.txt	Finds hidden directories. Comes with wordlists.
+www	dirsearch	dirsearch	Szuka katalogów i plików. Ma własną listę słów.	dirsearch -u http://localhost:3000 -w /usr/share/dirb/wordlists/small.txt	Finds directories and files. Has its own wordlist.
 www	wafw00f	wafw00f	Sprawdza, czy stronę chroni zapora aplikacyjna (WAF).	wafw00f http://localhost:3000	Checks whether a site is behind a web application firewall (WAF).
-www	sslscan	sslscan	Ocenia szyfrowanie strony.	sslscan example.com	Rates a site's encryption.
+www	sslscan	sslscan	Pokazuje, jakich rodzajów szyfrowania używa strona.	sslscan example.com	Shows which kinds of encryption a site uses.
 www	testssl	testssl.sh	Robi dokładny raport o szyfrowaniu strony.	testssl https://example.com	Writes a detailed report on a site's encryption.
 www	weevely	Weevely	Tworzy webshell w PHP do ćwiczeń na własnym serwerze.	weevely generate moje-haslo agent.php	Creates a PHP webshell for practice on your own server.
 podsluch	tcpdump	tcpdump	Nagrywa ruch sieciowy w terminalu.	sudo tcpdump -i lo -c 20	Records network traffic in the terminal.
 podsluch	tshark	TShark	Wireshark w terminalu.	tshark -i lo -c 20	Wireshark in the terminal.
-podsluch	bettercap	bettercap	Podsłuch i ataki w sieci lokalnej. Do ćwiczeń we własnej sieci.	sudo bettercap	Eavesdropping and attacks on a local network. For practice on your own.
+podsluch	bettercap	bettercap	Podsłuch i ataki w sieci lokalnej. Do ćwiczeń we własnej sieci.	sudo bettercap	Eavesdropping and attacks on a local network. For practice on your own network.
 podsluch	dsniff	dsniff	Pokazuje hasła przesyłane bez szyfrowania.	sudo dsniff -i lo	Shows passwords sent without encryption.
 podsluch	ngrep	ngrep	Szuka tekstu w ruchu sieciowym.	sudo ngrep -d lo -q GET	Searches network traffic for text.
 podsluch	tcpflow	tcpflow	Składa pakiety w całe połączenia i zapisuje je do plików.	sudo tcpflow -c -i lo	Puts packets back together into whole connections and saves them to files.
-wifi	aircrack-ng	Aircrack-ng	Zestaw do sprawdzania zabezpieczeń Wi-Fi. Wymaga karty z trybem monitora.	sudo airmon-ng	A kit for checking Wi-Fi security. Needs a card with monitor mode.
-wifi	wifite	Wifite	Automatycznie testuje własną sieć Wi-Fi.	sudo wifite	Tests your own Wi-Fi network automatically.
-wifi	reaver	Reaver	Sprawdza, czy router ma dziurawy WPS.	reaver --help	Checks whether a router has a hole in WPS.
+wifi	aircrack-ng	Aircrack-ng	Zestaw do sprawdzania zabezpieczeń Wi-Fi. Potrzebuje karty z trybem monitora.	sudo airmon-ng	Tools for testing Wi-Fi security. Needs a card that supports monitor mode.
+wifi	wifite	Wifite	Sam przeprowadza testy Twojej sieci Wi-Fi.	sudo wifite	Runs the tests on your Wi-Fi network for you.
+wifi	reaver	Reaver	Sprawdza, czy router ma dziurawy WPS.	reaver --help	Checks whether a router's WPS is vulnerable.
 wifi	hcxdumptool	hcxdumptool	Zbiera dane do sprawdzenia siły hasła Wi-Fi.	hcxdumptool --help	Collects data for checking how strong a Wi-Fi password is.
 wifi	macchanger	macchanger	Zmienia adres MAC karty sieciowej.	macchanger -l	Changes a network card's MAC address.
 hasla	john	John the Ripper	Sprawdza siłę haseł, próbując je odgadnąć.	john --test=1 --format=descrypt	Checks how strong passwords are by trying to guess them.
@@ -61,7 +61,7 @@ slady	foremost	Foremost	Odzyskuje skasowane pliki, rozpoznając je po nagłówka
 slady	photorec	PhotoRec	Odzyskuje zdjęcia i dokumenty z pendrive'ów i kart.	sudo photorec	Recovers photos and documents from USB sticks and cards.
 slady	testdisk	TestDisk	Odzyskuje skasowane partycje.	sudo testdisk	Recovers deleted partitions.
 slady	ddrescue	ddrescue	Ratuje dane z sypiącego się dysku.	ddrescue --help	Rescues data from a failing disk.
-slady	steghide	Steghide	Ukrywa pliki w zdjęciach i je wyciąga.	steghide --help	Hides files in photos and gets them out.
+slady	steghide	Steghide	Ukrywa pliki w zdjęciach i wyciąga te już ukryte.	steghide --help	Hides files in photos and extracts hidden ones.
 slady	stegseek	Stegseek	Odgaduje hasło do danych ukrytych w zdjęciu.	stegseek --help	Guesses the password to data hidden in a photo.
 slady	yara	YARA	Szuka złośliwych plików według reguł.	yara --help	Finds malicious files using rules.
 obrona	lynis	Lynis	Sprawdza zabezpieczenia tego komputera i radzi, co poprawić.	sudo lynis audit system --quick	Checks this computer's security and suggests what to improve.

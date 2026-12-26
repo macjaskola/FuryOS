@@ -11,7 +11,7 @@ xserver-xorg-core xserver-xorg-input-libinput xserver-xorg-video-all xinit x11-x
 xfce4-session xfce4-panel xfce4-settings xfdesktop4 xfwm4 xfconf thunar thunar-volman thunar-archive-plugin gvfs gvfs-backends tumbler
 xfce4-appfinder xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-power-manager xfce4-power-manager-plugins xfce4-notifyd xfce4-taskmanager xfce4-terminal xfce4-screenshooter xfce4-screensaver
 lightdm lightdm-gtk-greeter plymouth plymouth-label plymouth-themes libnotify-bin gnome-themes-extra gtk2-engines-pixbuf librsvg2-common mate-polkit
-papirus-icon-theme fonts-inter fonts-jetbrains-mono qt6-gtk-platformtheme xfce4-docklike-plugin fonts-dejavu-core fonts-liberation fonts-noto-color-emoji
+papirus-icon-theme fonts-inter fonts-jetbrains-mono qt6-gtk-platformtheme xfce4-docklike-plugin fonts-dejavu-core fonts-liberation fonts-noto-color-emoji fonts-wqy-microhei
 pipewire-audio pavucontrol network-manager-gnome blueman
 # --- programy na co dzień (przeglądarka Brave ma własne repozytorium, dokłada ją 1-baza.sh)
 mousepad ristretto atril mpv galculator file-roller libreoffice-writer libreoffice-calc libreoffice-gtk3 libreoffice-l10n-pl hunspell-pl hunspell-en-us

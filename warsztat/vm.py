@@ -5,7 +5,7 @@
   vm.py exec 'polecenie'  wykonaj w środku, projekt jest widoczny jako /proj
   vm.py stop           wyłącz
 """
-import hashlib, os, re, shlex, socket, subprocess, sys, time, urllib.request
+import hashlib, os, re, socket, subprocess, sys, time, urllib.request
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = os.path.join(PROJ, ".warsztat")
