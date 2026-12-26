@@ -46,6 +46,8 @@ FuryOS is an independent project. It isn't made or endorsed by Debian, Kali Linu
 
 The first sketch of the logo and the dragon wallpaper were made with Canva AI. The logo was then redrawn as a vector.
 
+Made with love and free tokens with Claude Code. 
+
 ## Licence
 
 The code in this repository is available under the [GNU GPL 3.0](LICENSE). Programs included in the images keep their own licences.
