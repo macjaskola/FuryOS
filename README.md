@@ -10,9 +10,7 @@ The system speaks Polish and English. To start it in English, pick "Start FuryOS
 
 ## Try it
 
-There is no image to download yet, so [build one](#build-it) first.
-
-1. Pick the `.iso` file: `amd64` for PCs, `arm64` for a virtual machine on an Apple silicon Mac.
+1. Download the `.iso` file from [Releases](https://github.com/macjaskola/FuryOS/releases): `amd64` for PCs, `arm64` for a virtual machine on an Apple silicon Mac.
 2. Write it to a USB stick of at least 4 GB with balenaEtcher. This erases the stick.
 3. Start the computer from the stick and set a password.
 
