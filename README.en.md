@@ -26,7 +26,7 @@ Test only your own equipment, the Training Ground, or systems whose owner has gi
 
 FuryOS comes with Firefox, LibreOffice, a video player and a software store. The "Install Brave" icon on the desktop downloads that browser straight from its makers.
 
-The menu, taskbar and shortcuts are similar to Windows: Windows + E opens your files, Windows + L locks the screen, and Windows + arrow keys arrange windows side by side.
+The menu, taskbar and shortcuts are similar to Windows: Windows + E opens your files, Windows + L locks the screen, and Windows + left or right arrow snaps a window to half of the screen.
 
 ## Security
 

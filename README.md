@@ -26,7 +26,7 @@ Testuj tylko własny sprzęt, Poligon albo systemy, na które masz pisemną zgod
 
 Na start masz Firefoksa, LibreOffice, odtwarzacz filmów i sklep z programami. Ikona „Zainstaluj Brave” na pulpicie pobiera tę przeglądarkę prosto od jej autorów.
 
-Menu, pasek zadań i skróty są podobne do tych z Windowsa: Windows + E otwiera pliki, Windows + L blokuje ekran, a Windows + strzałki układają okna obok siebie.
+Menu, pasek zadań i skróty są podobne do tych z Windowsa: Windows + E otwiera pliki, Windows + L blokuje ekran, a Windows + strzałka w lewo lub w prawo ustawia okno na połowie ekranu.
 
 ## Bezpieczeństwo
 
