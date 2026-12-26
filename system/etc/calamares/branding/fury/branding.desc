@@ -1,0 +1,20 @@
+---
+componentName: fury
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: FuryOS
+  shortProductName: FuryOS
+  version: "0.4.1"
+  shortVersion: "0.4.1"
+  versionedName: FuryOS 0.4.1
+  shortVersionedName: FuryOS 0.4.1
+  bootloaderEntryName: FuryOS
+images: { productLogo: "logo.png", productIcon: "ikona.png", productWelcome: "powitanie.png" }
+style: { SidebarBackground: "#101217", SidebarText: "#9BA3B0", SidebarTextCurrent: "#FFFFFF", SidebarBackgroundCurrent: "#2B3039" }
+slideshow: [ "slajd1.png", "slajd2.png", "slajd3.png" ]

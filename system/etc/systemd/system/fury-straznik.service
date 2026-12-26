@@ -1,0 +1,9 @@
+[Unit]
+Description=Gasi komputer po wyjeciu pendrive'a
+ConditionKernelCommandLine=boot=live
+[Service]
+ExecStart=/usr/lib/fury/straznik
+OOMScoreAdjust=-1000
+Restart=always
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,35 @@
+# Pakiety Debiana. "amd64:" na początku = tylko wersja na zwykłe pecety.
+# --- rdzeń
+systemd-sysv dbus dbus-user-session udev kmod init locales console-setup keyboard-configuration tzdata sudo polkitd pkexec ca-certificates
+live-boot live-boot-initramfs-tools initramfs-tools zstd systemd-zram-generator systemd-timesyncd e2fsprogs dosfstools ntfs-3g exfatprogs btrfs-progs parted less nano curl file procps psmisc iproute2 iputils-ping pciutils usbutils
+amd64: linux-image-amd64 grub-efi-amd64-bin grub-efi-amd64-signed grub-pc-bin shim-signed grub2-common efibootmgr mokutil amd64-microcode intel-microcode
+arm64: linux-image-arm64 grub-efi-arm64-bin grub-efi-arm64-signed shim-signed grub2-common efibootmgr
+# --- sterowniki, które ładują firmware
+firmware-linux-free firmware-misc-nonfree firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-amd-graphics firmware-intel-graphics firmware-mediatek firmware-sof-signed wireless-regdb
+# --- pulpit
+xserver-xorg-core xserver-xorg-input-libinput xserver-xorg-video-all xinit x11-xserver-utils xdg-user-dirs xdg-utils
+xfce4-session xfce4-panel xfce4-settings xfdesktop4 xfwm4 xfconf thunar thunar-volman thunar-archive-plugin gvfs gvfs-backends tumbler
+xfce4-appfinder xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-power-manager xfce4-power-manager-plugins xfce4-notifyd xfce4-taskmanager xfce4-terminal xfce4-screenshooter xfce4-screensaver
+lightdm lightdm-gtk-greeter plymouth plymouth-label plymouth-themes libnotify-bin gnome-themes-extra gtk2-engines-pixbuf librsvg2-common mate-polkit
+papirus-icon-theme fonts-inter fonts-jetbrains-mono qt6-gtk-platformtheme xfce4-docklike-plugin fonts-dejavu-core fonts-liberation fonts-noto-color-emoji
+pipewire-audio pavucontrol network-manager-gnome blueman
+# --- programy na co dzień (przeglądarka Brave ma własne repozytorium, dokłada ją 1-baza.sh)
+mousepad ristretto atril mpv galculator file-roller libreoffice-writer libreoffice-calc libreoffice-gtk3 libreoffice-l10n-pl hunspell-pl hunspell-en-us
+synaptic system-config-printer cups gnome-disk-utility gnome-software gnome-software-plugin-deb packagekit appstream gnome-software-plugin-flatpak
+# --- bezpieczeństwo
+apparmor apparmor-utils apparmor-profiles apparmor-profiles-extra ufw gufw unattended-upgrades needrestart cryptsetup cryptsetup-initramfs libpam-pwquality
+# --- pentesty i nauka cyberbezpieczeństwa (opisy po polsku: system/usr/share/fury/narzedzia.tsv)
+nmap ncat ndiff masscan arp-scan netdiscover fping hping3 nbtscan onesixtyone snmp traceroute bind9-dnsutils dnsrecon dnsenum fierce whois recon-ng sublist3r sherlock
+whatweb wafw00f nikto sqlmap gobuster ffuf wfuzz dirb dirsearch sslscan testssl.sh weevely
+wireshark tshark tcpdump ettercap-graphical bettercap dsniff ngrep tcpflow tcpreplay
+aircrack-ng reaver bully wifite pixiewps hcxtools hcxdumptool cowpatty macchanger iw rfkill
+hydra medusa ncrack john hashcat hashid crunch cewl fcrackzip pdfcrack
+python3-impacket smbclient smbmap ldap-utils python3-pwntools python3-scapy gdb strace ltrace checksec patchelf nasm binwalk apktool ghex
+amd64: edb-debugger
+sleuthkit autopsy foremost scalpel testdisk dc3dd gddrescue guymager ewf-tools libimage-exiftool-perl steghide stegsnow stegseek yara
+lynis rkhunter chkrootkit
+tor proxychains4 torsocks wireguard-tools openvpn network-manager-openvpn-gnome keepassxc
+git bash-completion jq tmux vim socat rlwrap httpie python3-venv python3-pip pipx build-essential openssh-client sqlitebrowser
+podman distrobox uidmap passt fuse-overlayfs
+# --- instalator i nasze okienka
+calamares qml-module-qtquick2 rsync squashfs-tools python3-gi gir1.2-gtk-3.0

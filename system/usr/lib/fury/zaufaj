@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -I
+"""Mówi pulpitowi, że skrót instalatora pochodzi od nas (porównuje go z wzorcem z systemu)."""
+import hashlib, os
+from gi.repository import Gio
+w = open("/usr/share/fury/instaluj.desktop", "rb").read()
+for f in (os.path.expanduser(f"~/{k}/instaluj.desktop") for k in ("Pulpit", "Desktop")):
+    if os.path.exists(f) and open(f, "rb").read() == w:
+        Gio.File.new_for_path(f).set_attribute_string("metadata::xfce-exe-checksum", hashlib.sha256(w).hexdigest(), Gio.FileQueryInfoFlags.NONE, None)

@@ -1,0 +1,12 @@
+[user]
+pinned=/usr/share/applications/brave-browser.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/org.wireshark.Wireshark.desktop;
+noWindowsListIfSingle=true
+showPreviews=false
+indicatorColorFromTheme=false
+indicatorColor=rgb(255,106,61)
+inactiveColor=rgb(111,119,133)
+indicatorOrientation=0
+indicatorStyle=0
+inactiveIndicatorStyle=0
+forceIconSize=true
+iconSize=26

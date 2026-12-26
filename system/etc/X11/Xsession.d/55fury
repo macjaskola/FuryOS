@@ -1,0 +1,5 @@
+# Ustawienia FuryOS leżą w osobnej warstwie; xfconf dokłada je do fabrycznych. Po angielsku dochodzi mała warstwa z tekstami.
+export XDG_CONFIG_DIRS=/etc/xdg/fury:/etc/xdg
+case "$LANG" in pl*) ;; *) XDG_CONFIG_DIRS=/etc/xdg/fury-en:$XDG_CONFIG_DIRS;; esac
+# nowsze programy (sklep) biorą ciemny wygląd prosto z ustawień, bo nie mamy usługi, przez którą zwykle o niego pytają
+export ADW_DISABLE_PORTAL=1

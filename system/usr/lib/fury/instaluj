@@ -1,0 +1,8 @@
+#!/bin/sh
+# Uruchamia instalator. Dopóki działa, ekran nie gaśnie i komputer nie zasypia, bo na starszym sprzęcie kopiowanie trwa kilkanaście minut.
+. /usr/lib/fury/jezyk; T=$(t "Trwa instalacja" "Installing")
+xfce4-screensaver-command --inhibit --application-name=FuryOS --reason="$T" >/dev/null 2>&1 & A=$!
+systemd-inhibit --what=idle:sleep:handle-lid-switch --who=FuryOS --why="$T" sleep infinity >/dev/null 2>&1 & B=$!
+trap 'kill $A $B 2>/dev/null; xset s on +dpms' EXIT
+xset s off -dpms
+pkexec calamares

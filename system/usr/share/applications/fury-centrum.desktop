@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Fury Center
+Name[pl]=Centrum Furii
+Comment=Security and updates
+Comment[pl]=Zabezpieczenia i aktualizacje
+Exec=/usr/lib/fury/centrum
+Icon=fury-centrum
+Terminal=false
+Categories=Settings;System;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;
+Keywords=security;updates;firewall;password;
+Keywords[pl]=bezpieczeństwo;aktualizacje;zapora;firewall;hasło;fury;

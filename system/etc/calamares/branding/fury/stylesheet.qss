@@ -1,0 +1,10 @@
+QWidget { font-family: Inter; font-size: 10pt; background-color: #16181D; color: #E8EAEE; }
+QPushButton { background: #262A32; border: 1px solid #3B424E; border-radius: 4px; padding: 6px 16px; color: #E8EAEE; }
+QPushButton:hover { background: #323843; } QPushButton:default { border-color: #FF6A3D; } QPushButton:disabled { color: #6F7785; background: #16181D; border-color: #2B3039; }
+QLineEdit, QComboBox, QListView, QTreeView, QTextEdit, QTextBrowser { background: #101217; border: 1px solid #3B424E; border-radius: 4px; padding: 4px; color: #E8EAEE; selection-background-color: #FF6A3D; selection-color: #14161B; }
+QLineEdit:focus { border-color: #FF6A3D; } QComboBox QAbstractItemView { background: #1D2026; color: #E8EAEE; selection-background-color: #4A2E27; }
+QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; border: 1px solid #586272; background: #101217; } QRadioButton::indicator { border-radius: 8px; } QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #FF6A3D; border-color: #FF6A3D; }
+QProgressBar { background: #262A32; border: none; border-radius: 3px; text-align: center; color: #E8EAEE; } QProgressBar::chunk { background: #FF6A3D; border-radius: 3px; }
+QToolTip { background: #101217; color: #E8EAEE; border: 1px solid #3B424E; }
+PartitionLabelsView { background: #E8EAEE; border-radius: 4px; }
+QToolBar QToolButton { qproperty-text: "Szczegóły"; }

@@ -1,0 +1,8 @@
+/* Nowsze programy (sklep, gry GNOME) nie czytają motywów, więc kolory FuryOS dostają tędy. */
+@define-color window_bg_color #16181D; @define-color window_fg_color #E8EAEE; @define-color view_bg_color #1D2026; @define-color view_fg_color #E8EAEE;
+@define-color headerbar_bg_color #101217; @define-color headerbar_backdrop_color #16181D; @define-color headerbar_fg_color #E8EAEE; @define-color sidebar_bg_color #101217; @define-color card_bg_color #22262E; @define-color popover_bg_color #1D2026; @define-color dialog_bg_color #1D2026;
+@define-color card_fg_color #E8EAEE; @define-color popover_fg_color #E8EAEE; @define-color dialog_fg_color #E8EAEE; @define-color sidebar_fg_color #E8EAEE; @define-color secondary_sidebar_bg_color #101217; @define-color secondary_sidebar_fg_color #E8EAEE; @define-color overview_bg_color #101217; @define-color overview_fg_color #E8EAEE; @define-color thumbnail_bg_color #2B3039; @define-color thumbnail_fg_color #E8EAEE;
+@define-color accent_bg_color #FF6A3D; @define-color accent_fg_color #14161B; @define-color accent_color #FF8A63;
+window, window.csd, window.solid-csd { border-radius: 0; } window.solid-csd { padding: 0; margin: 0; border: 1px solid #3B424E; box-shadow: none; outline: none; }
+headerbar { min-height: 34px; box-shadow: inset 0 2px #FF6A3D; border-bottom: 1px solid #2B3039; } headerbar:backdrop { box-shadow: inset 0 1px #2B3039; } headerbar > windowhandle > box { padding: 0 0 0 6px; }
+windowcontrols > button { min-width: 44px; min-height: 34px; padding: 0; margin: 0; border-radius: 0; } windowcontrols > button > image { background: none; padding: 0; } windowcontrols > button:hover { background: #2A2F38; } windowcontrols > button.close:hover { background: #E5432D; color: #fff; }

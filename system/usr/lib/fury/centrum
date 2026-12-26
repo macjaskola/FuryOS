@@ -1,0 +1,145 @@
+#!/usr/bin/python3 -I
+"""Centrum Furii: w jednym oknie widać, czy komputer jest bezpieczny, i od razu można to zmienić."""
+import os, re, subprocess, threading, time
+import gi; gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk
+PL = GLib.get_language_names()[0].startswith("pl")
+def T(pl, en): return pl if PL else en
+LIVE = "boot=live" in open("/proc/cmdline").read()
+def cmd(*a, limit=20):
+    try: r = subprocess.run(a, capture_output=True, text=True, timeout=limit, env={**os.environ, "LC_ALL": "C"}); return r.returncode, r.stdout
+    except (OSError, subprocess.TimeoutExpired): return 1, ""
+def czyt(p, d=""):
+    try: return open(p).read()
+    except OSError: return d
+def xf(p, d=""): return cmd("xfconf-query", "-c", "xfce4-screensaver", "-p", p)[1].strip() or d
+def xf_ustaw(p, t, v): cmd("xfconf-query", "-c", "xfce4-screensaver", "-p", p, "-n", "-t", t, "-s", str(v))
+
+# --- ostrzeżenia, które użytkownik świadomie ignoruje: po jednej przyczynie w wierszu, więc nowa przyczyna (np. nowy otwarty port) znowu ostrzeże
+IGN = os.path.expanduser("~/.config/fury/ignorowane")
+def ignorowane(): return set(czyt(IGN).splitlines())
+def ignoruj(o, przyczyny, wl):
+    n = ignorowane() | set(przyczyny) if wl else ignorowane() - set(przyczyny); os.makedirs(os.path.dirname(IGN), exist_ok=True)
+    with open(IGN + ".nowe", "w") as f: f.write("".join(f"{i}\n" for i in sorted(n)))
+    os.replace(IGN + ".nowe", IGN); o.odswiez()
+
+# --- co sprawdzamy: (stan, tytuł, opis, elementy sterujące[, przyczyny ostrzeżenia, które wolno zignorować])
+# stan: True działa w pełni, None działa częściowo albo nie wiadomo, False nie działa. Nagłówek jest zielony tylko wtedy, gdy wszystkie są True albo zignorowane.
+def konta():
+    k = [l.split(":")[0] for l in czyt("/etc/passwd").splitlines() if 1000 <= int(l.split(":")[2]) < 60000]
+    return len(k) == 1, T("Konto", "Account"), T(f"Jedno konto: {k[0]}. Ma pełne prawa administratora, ale system zawsze pyta o hasło.", f"One account: {k[0]}. It has full administrator rights, but the system always asks for the password.") if len(k) == 1 else T(f"Kont w systemie: {len(k)}. Powinno być jedno.", f"Accounts on this system: {len(k)}. There should be one."), [(T("Zmień hasło", "Change password"), haslo_konta)]
+def zapora():
+    ok = "ENABLED=yes" in czyt("/etc/ufw/ufw.conf") and cmd("systemctl", "is-active", "-q", "ufw")[0] == 0
+    return ok, T("Zapora sieciowa", "Firewall"), T("Blokuje połączenia przychodzące z sieci.", "Blocks incoming connections from the network.") if ok else T("Wyłączona. Inne urządzenia w sieci mogą łączyć się z tym komputerem.", "Off. Other devices on the network can connect to this computer."), [(T("Reguły", "Rules"), lambda o: o.uruchom("gufw")), (ok, lambda o, wl: o.admin("zapora-wlacz" if wl else "zapora-wylacz"))]
+def aktualizacje():
+    if LIVE: return None, T("Aktualizacje", "Updates"), T("Wersja z pendrive'a się nie aktualizuje. Zainstaluj system na dysku albo nagraj nowszy obraz.", "The USB version doesn't update itself. Install the system on a disk or write a newer image."), [(T("Sprawdź nowe", "Check for new"), ile_poprawek)], ["pendrive"]
+    auto = cmd("systemctl", "is-enabled", "-q", "apt-daily-upgrade.timer")[0] == 0; st = [(T("Sprawdź teraz", "Check now"), lambda o: o.admin("aktualizuj")), (auto, lambda o, wl: o.admin("auto-wlacz" if wl else "auto-wylacz"))]
+    try: d = (time.time() - os.path.getmtime("/var/lib/apt/periodic/update-success-stamp")) / 86400
+    except OSError: d = None
+    if os.path.exists("/run/reboot-required"): return None, T("Aktualizacje", "Updates"), T("Zainstalowane. Uruchom komputer ponownie, żeby zaczęły działać.", "Installed. Restart the computer to finish."), st
+    if not auto: return False, T("Aktualizacje", "Updates"), T("Nie instalują się same. Sprawdzaj je ręcznie.", "Not automatic. Check for them yourself."), st
+    if d is None: return None, T("Aktualizacje", "Updates"), T("Jeszcze nie sprawdzono. Zainstalują się same, gdy będzie internet.", "Not checked yet. They install themselves once you're online."), st
+    return d < 7, T("Aktualizacje", "Updates"), T(f"Instalują się same. Ostatnie sprawdzenie: {'dzisiaj' if d < 1 else 'wczoraj' if d < 2 else f'{int(d)} dni temu'}.", f"Automatic. Last checked: {'today' if d < 1 else 'yesterday' if d < 2 else f'{int(d)} days ago'}."), st
+def dysk():
+    if LIVE: return True, T("Twoje pliki", "Your files"), T("Są tylko w pamięci. Znikną po wyłączeniu komputera albo wyjęciu pendrive'a.", "Kept in memory only. They're gone when you shut down or unplug the USB stick."), [(T("Zainstaluj na dysku", "Install on a disk"), lambda o: o.uruchom("/usr/lib/fury/instaluj"))]
+    ok = "crypt" in cmd("sh", "-c", "lsblk -nso TYPE $(findmnt -no SOURCE /)")[1]
+    return ok, T("Szyfrowanie dysku", "Disk encryption"), T("Bez hasła nikt nie odczyta Twoich plików.", "Nobody can read your files without the password.") if ok else T("Wyłączone. Włączyć je można tylko podczas instalacji systemu.", "Off. It can only be turned on while installing the system."), [(T("Zmień hasło dysku", "Change disk password"), haslo_dysku)] if ok else []
+def apparmor():
+    ok = czyt("/sys/module/apparmor/parameters/enabled").startswith("Y") and cmd("systemctl", "is-active", "-q", "apparmor")[0] == 0
+    return ok, T("Ochrona programów", "App protection"), T("AppArmor ogranicza wybranym programom dostęp do plików i systemu.", "AppArmor limits what selected apps can do with your files and system.") if ok else T("Wyłączona.", "Off."), [(T("Pokaż listę", "Show list"), lambda o: o.pokaz_admin(T("Chronione programy", "Protected apps"), T("Tym programom i usługom AppArmor ogranicza dostęp do plików i systemu.", "AppArmor limits what these apps and services can do with your files and system."), "apparmor"))]
+CZASY = (("1", T("po 1 minucie", "after 1 minute")), ("5", T("po 5 minutach", "after 5 minutes")), ("10", T("po 10 minutach", "after 10 minutes")), ("30", T("po 30 minutach", "after 30 minutes")), ("0", T("tylko ręcznie", "only by hand")))
+def ekran():
+    ok = xf("/lock/enabled", "true") == "true"; m = xf("/saver/idle-activation/delay", "5") if xf("/saver/idle-activation/enabled", "true") == "true" and xf("/saver/enabled", "true") == "true" else "0"
+    if cmd("pgrep", "-u", str(os.getuid()), "-f", "^(/usr/bin/)?xfce4-screensaver( |$)")[0]: return None, T("Blokada ekranu", "Screen lock"), T("Nie działa. Wyloguj się i zaloguj ponownie.", "Not working. Log out and log back in."), [], ["blokada-program"]
+    def czas(o, v):
+        if v != "0": xf_ustaw("/saver/idle-activation/delay", "int", v)
+        xf_ustaw("/saver/idle-activation/enabled", "bool", "true" if v != "0" else "false"); o.odswiez()
+    def przelacz(o, wl): xf_ustaw("/lock/enabled", "bool", "true" if wl else "false"); o.odswiez()
+    op = (T("Skrót Windows + L blokuje ekran od razu.", "Windows + L locks the screen right away.") if m != "0" else T("Ekran nie zablokuje się sam. Użyj skrótu Windows + L.", "The screen won't lock by itself. Use Windows + L.")) if ok else T("Wyłączona. Każdy, kto podejdzie do komputera, zobaczy Twoje pliki.", "Off. Anyone who walks up to the computer can see your files.")
+    return (ok and m != "0") or None, T("Blokada ekranu", "Screen lock"), op, [(CZASY, m, czas)] * ok + [(ok, przelacz)], ["blokada-recznie" if ok else "blokada-wylaczona"]
+def nasluch():
+    r, t = cmd("ss", "-tulnH")
+    if r: return None, T("Otwarte porty", "Open ports"), T("Nie udało się tego sprawdzić.", "This couldn't be checked."), [], ["porty-nieznane"]
+    porty = sorted({f"{l.split()[0]} {l.split()[4].rsplit(':', 1)[1]}" for l in t.splitlines() if not re.search(r"\s(127\.|\[::1\]|\[fe80|[\d.]+%\w+:68\s)", l)}); z = zapora()[0]
+    op = T("Brak. Żaden program nie czeka na połączenia z sieci.", "None. No app is waiting for connections from the network.") if not porty else T("Liczba", "Count") + f": {len(porty)}. " + (T("Zapora je blokuje, chyba że masz dla nich regułę.", "The firewall blocks them unless you've added a rule.") if z else T("Widać je z sieci.", "They're visible from the network."))
+    return not porty or z or None, T("Otwarte porty", "Open ports"), op, [(T("Pokaż programy", "Show apps"), lambda o: o.pokaz_admin(T("Programy czekające na połączenia", "Apps waiting for connections"), T("Adres 127.0.0.1 oznacza, że program widać tylko z tego komputera.", "The address 127.0.0.1 means the app is only visible from this computer."), "nasluch"))], ["port " + x for x in porty]
+def secureboot():
+    if not os.path.isdir("/sys/firmware/efi"): return None, T("Bezpieczny rozruch", "Secure Boot"), T("Ten komputer go nie obsługuje. W starszym sprzęcie to normalne.", "This computer doesn't support it. That's normal for older hardware."), []
+    e = "/sys/firmware/efi/efivars"; d = [f for f in (os.listdir(e) if os.path.isdir(e) else []) if f.startswith("SecureBoot-")]
+    try: ok = open(f"{e}/{d[0]}", "rb").read()[-1:] == b"\1"
+    except (OSError, IndexError): ok = False
+    return ok or None, T("Bezpieczny rozruch", "Secure Boot"), T("Komputer nie uruchomi podmienionego programu startowego.", "The computer won't start a tampered boot program.") if ok else T("Wyłączony. Włącz „Secure Boot” w ustawieniach płyty głównej.", "Off. Turn on “Secure Boot” in the motherboard settings."), [(T("Otwórz ustawienia płyty", "Open board settings"), uefi)]
+SPR = (konta, zapora, aktualizacje, dysk, apparmor, ekran, nasluch, secureboot)
+
+# --- okienka z pytaniami
+def pytaj_hasla(o, tytul, opis, pola):
+    d = Gtk.Dialog(title=tytul, transient_for=o, modal=True, resizable=False); d.add_button(T("Anuluj", "Cancel"), Gtk.ResponseType.CANCEL); z = d.add_button(T("Zmień", "Change"), Gtk.ResponseType.OK); z.get_style_context().add_class("suggested-action"); d.set_default_response(Gtk.ResponseType.OK)
+    g = Gtk.Grid(row_spacing=10, column_spacing=12, border_width=16); d.get_content_area().add(g); g.attach(Gtk.Label(label=opis, xalign=0, wrap=True, max_width_chars=52), 0, 0, 2, 1); w = []
+    for i, p in enumerate(pola, 1): e = Gtk.Entry(visibility=False, activates_default=True, hexpand=True, width_chars=28); g.attach(Gtk.Label(label=p, xalign=0), 0, i, 1, 1); g.attach(e, 1, i, 1, 1); w.append(e)
+    u = Gtk.Label(xalign=0); g.attach(u, 0, len(pola) + 1, 2, 1)
+    def spr(*_):
+        a, b = w[-2].get_text(), w[-1].get_text(); t = T("Potrzeba co najmniej 8 znaków.", "Use at least 8 characters.") if a and len(a) < 8 else T("Hasła się różnią.", "The passwords don't match.") if b and a != b else ""
+        u.set_text(t); z.set_sensitive(len(a) >= 8 and a == b and all(e.get_text() for e in w))
+    for e in w: e.connect("changed", spr)
+    spr(); d.show_all(); r = d.run() == Gtk.ResponseType.OK; x = [e.get_text() for e in w]; d.destroy(); return x if r else None
+def haslo_konta(o):
+    x = pytaj_hasla(o, T("Nowe hasło konta", "New account password"), T("Tym hasłem logujesz się, odblokowujesz ekran i potwierdzasz zmiany w systemie. Za chwilę system poprosi o obecne hasło.", "You use it to log in, unlock the screen and confirm system changes. You'll be asked for the current password in a moment."), (T("Nowe hasło", "New password"), T("Jeszcze raz", "Once more")))
+    if x: o.admin("haslo", x[0] + "\n", T("Hasło konta zmienione.", "Account password changed."))
+def haslo_dysku(o):
+    x = pytaj_hasla(o, T("Nowe hasło dysku", "New disk password"), T("Tym hasłem odblokowujesz dysk po włączeniu komputera. Zapisz je w bezpiecznym miejscu: nie da się go odzyskać.", "You use it to unlock the disk when the computer starts. Write it down somewhere safe: it can't be recovered."), (T("Obecne hasło dysku", "Current disk password"), T("Nowe hasło", "New password"), T("Jeszcze raz", "Once more")))
+    if x: o.admin("haslo-dysku", x[0] + "\n" + x[1] + "\n", T("Hasło dysku zmienione. Zadziała od następnego włączenia.", "Disk password changed. Use it from the next start."), T("Nie udało się, nadal obowiązuje stare hasło. Sprawdź, czy dobrze je wpisujesz.", "That didn't work and the old password still applies. Check that you typed it correctly."))
+def uefi(o):
+    d = Gtk.MessageDialog(transient_for=o, modal=True, message_type=Gtk.MessageType.QUESTION, text=T("Uruchomić komputer ponownie?", "Restart the computer?"), secondary_text=T("Otworzą się ustawienia płyty głównej. Opcji „Secure Boot” szukaj zwykle w zakładce Security albo Boot. Zapisz najpierw swoją pracę.", "The motherboard settings will open. “Secure Boot” is usually under Security or Boot. Save your work first.") + (T(" System działa z pamięci, więc wszystkie pliki znikną.", " The system runs from memory, so all files will be lost.") if LIVE else "")); d.add_button(T("Anuluj", "Cancel"), Gtk.ResponseType.CANCEL); d.add_button(T("Uruchom ponownie", "Restart"), Gtk.ResponseType.OK)
+    r = d.run(); d.destroy()
+    if r == Gtk.ResponseType.OK: o.admin("uefi", zle=T("Nie da się ich stąd otworzyć. Uruchom komputer ponownie i naciskaj F2 albo Delete.", "They can't be opened from here. Restart the computer and keep pressing F2 or Delete."))
+def ile_poprawek(o): o.admin("ile-poprawek", gotowe=lambda t: T("Nowych aktualizacji od wydania tej wersji", "New updates since this version came out") + f": {t.strip() or '0'}.")
+
+def tarcza(nazwa, szara):
+    """Szara tarcza: ostrzeżenie jest, ale użytkownik postanowił je ignorować."""
+    w = Gtk.Image.new_from_icon_name(nazwa, Gtk.IconSize.DND)
+    if szara:
+        try: a = Gtk.IconTheme.get_default().load_icon(nazwa, 32, Gtk.IconLookupFlags.FORCE_SIZE); b = a.copy(); a.saturate_and_pixelate(b, 0, False); w.set_from_pixbuf(b); w.set_opacity(.7)
+        except GLib.Error: pass
+    return w
+class Okno(Gtk.Window):
+    def __init__(s):
+        super().__init__(title=T("Centrum Furii", "Fury Center"), icon_name="fury-centrum", default_width=760, resizable=False, window_position=Gtk.WindowPosition.CENTER)
+        g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); s.add(g); n = Gtk.Box(spacing=14, border_width=16); g.pack_start(n, False, False, 0)
+        s.ik = Gtk.Image(); s.t = Gtk.Label(xalign=0); s.kr = Gtk.Spinner(); n.pack_start(s.ik, False, False, 0); n.pack_start(s.t, True, True, 0); n.pack_start(s.kr, False, False, 0); g.pack_start(Gtk.Separator(), False, False, 0)
+        s.lista = Gtk.Grid(row_spacing=14, column_spacing=12, border_width=16); s.lista.set_size_request(790, -1); g.pack_start(s.lista, True, True, 0); s.stan = Gtk.Label(xalign=0, margin_start=16, margin_end=16, margin_bottom=14, wrap=True, max_width_chars=80); g.pack_start(s.stan, False, False, 0); s.odswiez()
+    def odswiez(s):
+        for c in s.lista.get_children(): c.destroy()
+        stany, ign = set(), ignorowane()
+        for i, f in enumerate(SPR):
+            ok, n, op, ster, *prz = f(); prz = prz[0] if prz and ok is None else []; cicho = bool(prz) and ign.issuperset(prz); stany.add(True if cicho else ok)
+            if prz: ster = [(T("Nie ignoruj", "Stop ignoring") if cicho else T("Ignoruj", "Ignore"), lambda o, p=prz, w=not cicho: ignoruj(o, p, w))] + ster
+            s.lista.attach(tarcza({True: "security-high", False: "security-low", None: "security-medium"}[ok], cicho), 0, i, 1, 1)
+            l = Gtk.Label(xalign=0, wrap=True, max_width_chars=50, hexpand=True); l.set_markup(f"<b>{n}</b>\n{GLib.markup_escape_text(op)}"); s.lista.attach(l, 1, i, 1, 1)
+            b = Gtk.Box(spacing=10, halign=Gtk.Align.END, valign=Gtk.Align.CENTER); s.lista.attach(b, 2, i, 1, 1)
+            for e in ster:
+                if len(e) == 3:
+                    k = Gtk.ComboBoxText(); [k.append(*c) for c in e[0]]; k.set_active_id(e[1]); k.connect("changed", lambda k, f=e[2]: f(s, k.get_active_id())); b.add(k)
+                elif isinstance(e[0], bool):
+                    p = Gtk.Switch(active=e[0], valign=Gtk.Align.CENTER); p.get_accessible().set_name(n); p.connect("state-set", lambda p, wl, f=e[1]: (f(s, wl), True)[1]); b.add(p)
+                else: p = Gtk.Button(label=e[0]); p.connect("clicked", lambda p, f=e[1]: f(s)); b.add(p)
+        ik, t = ("security-low", T("Komputer jest słabo chroniony", "This computer is poorly protected")) if False in stany else ("security-medium", T("Komputer nie jest w pełni chroniony", "This computer isn't fully protected")) if None in stany else ("security-high", T("Komputer jest chroniony", "This computer is protected"))
+        s.ik.set_from_icon_name(ik, Gtk.IconSize.DIALOG); s.ik.set_pixel_size(52); s.t.set_markup(f"<span size='x-large' weight='bold'>{t}</span>"); s.lista.show_all()
+    def uruchom(s, *a):
+        try: subprocess.Popen(a, start_new_session=True)
+        except OSError: s.stan.set_text(T("Nie udało się uruchomić programu.", "The app didn't start."))
+    def admin(s, co, wejscie="", gotowe=T("Gotowe.", "Done."), zle=T("Nie udało się. Sprawdź połączenie z internetem i spróbuj ponownie.", "That didn't work. Check your internet connection and try again."), po=None):
+        """Każda zmiana idzie przez jeden program z krótką listą dozwolonych czynności i wymaga hasła."""
+        s.lista.set_sensitive(False); s.kr.start(); s.stan.set_text(T("Chwila...", "One moment..."))
+        def tlo():
+            r = subprocess.run(["pkexec", "/usr/lib/fury/admin", co], input=wejscie, capture_output=True, text=True); GLib.idle_add(koniec, r)
+        def koniec(r):
+            s.kr.stop(); s.lista.set_sensitive(True); ok = r.returncode == 0
+            s.stan.set_text((gotowe(r.stdout) if callable(gotowe) else gotowe) if ok else T("Anulowano, nic się nie zmieniło.", "Cancelled, nothing changed.") if r.returncode in (126, 127) else zle); s.odswiez()
+            if ok and po: s.stan.set_text(""); po(r.stdout)
+        threading.Thread(target=tlo, daemon=True).start()
+    def pokaz_admin(s, tytul, opis, co):
+        def po(t):
+            d = Gtk.Dialog(title=tytul, transient_for=s, modal=True, default_width=600, default_height=380); d.add_button(T("Zamknij", "Close"), Gtk.ResponseType.CLOSE); g = d.get_content_area(); g.set_spacing(10); g.set_border_width(12); g.pack_start(Gtk.Label(label=opis, xalign=0, wrap=True), False, False, 0)
+            w = Gtk.ScrolledWindow(); v = Gtk.TextView(editable=False, monospace=True, cursor_visible=False, left_margin=10, top_margin=8); v.get_buffer().set_text(t.strip() or T("Lista jest pusta.", "The list is empty.")); w.add(v); g.pack_start(w, True, True, 0); d.show_all(); d.run(); d.destroy()
+        s.admin(co, po=po, zle=T("Nie udało się tego sprawdzić.", "This couldn't be checked."))
+if __name__ == "__main__": o = Okno(); o.connect("destroy", Gtk.main_quit); o.show_all(); Gtk.main()

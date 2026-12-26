@@ -1,0 +1,28 @@
+#!/bin/sh
+# Jedyne czynności administratora, o które może poprosić Centrum Furii. Hasła przychodzą wejściem, więc nie widać ich na liście programów.
+PATH=/usr/sbin:/usr/bin; export PATH DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8; umask 077
+case "$1" in
+	aktualizuj) apt-get update -q >&2 && exec apt-get full-upgrade -yq >&2;;
+	ile-poprawek) L=$(mktemp -d); chmod 755 "$L"; trap 'rm -rf "$L"' EXIT; O="-o Dir::State::lists=$L -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache="   # osobna kopia list, systemowych nie ruszamy
+		apt-get $O update -q >&2 || exit 1; apt-get $O -s full-upgrade | grep -c '^Inst'; exit 0;;
+	auto-wlacz) exec systemctl enable --now apt-daily.timer apt-daily-upgrade.timer;;
+	auto-wylacz) exec systemctl disable --now apt-daily.timer apt-daily-upgrade.timer;;
+	zapora-wlacz) exec ufw --force enable;;
+	zapora-wylacz) exec ufw disable;;
+	apparmor) aa-status --json | python3 -Ic '
+import json, os, shutil, sys
+for p, t in sorted(json.load(sys.stdin)["profiles"].items()): # tylko to, co jest zainstalowane; sesja gościa jest wyłączona na stałe
+    if t == "enforce" and "//" not in p and "guest" not in p and (os.path.exists(p) if p[0] == "/" else shutil.which(p.removeprefix("system_"))): print(p.rsplit("/")[-1])';;
+	nasluch) ss -Htulnp | awk '{n=$7; sub(/^users:\(\("/, "", n); sub(/".*/, "", n); printf "%-4s %-28s %s\n", $1, $5, n}' | sort -u;;
+	uefi) exec systemctl reboot --firmware-setup;;
+	haslo) # nowe hasło dla właściciela, czyli tego, kto o to poprosił
+		IFS= read -r n; [ ${#n} -ge 8 ] || exit 3; k=$(id -nu "${PKEXEC_UID:?}") && [ "$PKEXEC_UID" -ge 1000 ] || exit 3; printf '%s:%s\n' "$k" "$n" | chpasswd;;
+	haslo-dysku) # najpierw dokładamy nowe hasło i sprawdzamy, że otwiera dysk; dopiero wtedy kasujemy stare
+		IFS= read -r s; IFS= read -r n; [ ${#n} -ge 8 ] || exit 3; [ "$s" != "$n" ] || exit 3
+		d=$(lsblk -nslpo NAME,FSTYPE "$(findmnt -no SOURCE /)" | awk '$2=="crypto_LUKS"{print $1; exit}'); [ -b "$d" ] || exit 4
+		t=$(mktemp -d /run/fury.XXXXXX); trap 'rm -rf "$t"' EXIT; printf %s "$s" > "$t/s"; printf %s "$n" > "$t/n"
+		cryptsetup open --test-passphrase --key-file "$t/s" "$d" || exit 5
+		cryptsetup luksAddKey --batch-mode --pbkdf argon2id --key-file "$t/s" "$d" "$t/n" && cryptsetup open --test-passphrase --key-file "$t/n" "$d" || exit 6
+		cryptsetup luksRemoveKey --batch-mode "$d" "$t/s" && ! cryptsetup open --test-passphrase --key-file "$t/s" "$d" 2>/dev/null;;
+	*) echo "Nieznana czynność" >&2; exit 2;;
+esac

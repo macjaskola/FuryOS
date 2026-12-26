@@ -1,0 +1,71 @@
+# kategoria	polecenie	nazwa	opis	przykład	opis po angielsku
+siec	nmap	Nmap	Pokazuje urządzenia i usługi w sieci. Zacznij od niego.	nmap -sV localhost	Shows devices and services on a network. Start here.
+siec	masscan	Masscan	Bardzo szybko szuka otwartych portów w dużych sieciach.	sudo masscan 127.0.0.1 -p80,443,3000	Finds open ports across large networks very quickly.
+siec	arp-scan	arp-scan	Wypisuje wszystkie urządzenia w Twojej sieci domowej.	sudo arp-scan --localnet	Lists every device on your home network.
+siec	netdiscover	netdiscover	Wykrywa urządzenia w sieci lokalnej.	sudo netdiscover -r 192.168.1.0/24	Detects devices on the local network.
+siec	hping3	hping3	Wysyła pakiety złożone według Twoich ustawień. Przydaje się do testowania zapory.	sudo hping3 -S -p 3000 -c 3 localhost	Sends packets built to your settings. Handy for testing a firewall.
+siec	ncat	Ncat	Łączy się z dowolnym portem albo sam go otwiera.	ncat -v localhost 3000	Connects to any port or opens one itself.
+siec	dnsrecon	dnsrecon	Zbiera wpisy DNS domeny.	dnsrecon -d example.com	Collects a domain's DNS records.
+siec	dnsenum	dnsenum	Szuka poddomen i serwerów pocztowych domeny.	dnsenum example.com	Finds a domain's subdomains and mail servers.
+siec	fierce	fierce	Szuka poddomen i sąsiednich adresów.	fierce --domain example.com	Finds subdomains and neighboring addresses.
+siec	whois	whois	Sprawdza, na kogo zarejestrowana jest domena.	whois example.com	Checks who a domain is registered to.
+siec	recon-ng	recon-ng	Zbiera publicznie dostępne informacje. Składa się z modułów.	recon-ng	Collects publicly available information. Made up of modules.
+siec	sublist3r	Sublist3r	Szuka poddomen w wyszukiwarkach.	sublist3r -d example.com	Finds subdomains through search engines.
+siec	sherlock	Sherlock	Sprawdza, w jakich serwisach istnieje dana nazwa użytkownika.	sherlock --help	Checks which sites have a given username.
+siec	smbclient	smbclient	Przegląda udostępnione foldery Windows.	smbclient -L 192.168.1.10 -N	Browses shared Windows folders.
+siec	smbmap	smbmap	Pokazuje, do których folderów Windows masz dostęp.	smbmap -H 127.0.0.1	Shows which Windows folders you can access.
+siec	onesixtyone	onesixtyone	Sprawdza hasła SNMP w routerach i drukarkach.	onesixtyone 127.0.0.1	Checks SNMP passwords on routers and printers.
+www	whatweb	WhatWeb	Rozpoznaje, na czym działa strona.	whatweb http://localhost:3000	Recognizes what a site runs on.
+www	nikto	Nikto	Szuka znanych błędów i zapomnianych plików na serwerze WWW.	nikto -h http://localhost:3000	Looks for known bugs and forgotten files on a web server.
+www	sqlmap	sqlmap	Sprawdza, czy strona jest podatna na SQL injection.	sqlmap -u "http://localhost:3000/rest/products/search?q=1" --batch	Checks whether a site is open to SQL injection.
+www	gobuster	Gobuster	Zgaduje ukryte podstrony i katalogi.	gobuster dir -u http://localhost:3000 -w /usr/share/dirb/wordlists/common.txt --exclude-length 0	Guesses hidden pages and directories.
+www	ffuf	ffuf	Bardzo szybko zgaduje adresy i parametry.	ffuf -u http://localhost:3000/FUZZ -w /usr/share/dirb/wordlists/common.txt	Guesses addresses and parameters very quickly.
+www	wfuzz	Wfuzz	Podstawia słowa z listy w dowolne miejsce zapytania.	wfuzz -w /usr/share/dirb/wordlists/common.txt --hc 404 http://localhost:3000/FUZZ	Puts words from a list anywhere in a request.
+www	dirb	DIRB	Szuka ukrytych katalogów. Ma gotowe listy słów.	dirb http://localhost:3000	Finds hidden directories. Comes with wordlists.
+www	dirsearch	dirsearch	Szuka katalogów i plików. Ma własną listę słów.	dirsearch -u http://localhost:3000	Finds directories and files. Has its own wordlist.
+www	wafw00f	wafw00f	Sprawdza, czy stronę chroni zapora aplikacyjna (WAF).	wafw00f http://localhost:3000	Checks whether a site is behind a web application firewall (WAF).
+www	sslscan	sslscan	Ocenia szyfrowanie strony.	sslscan example.com	Rates a site's encryption.
+www	testssl	testssl.sh	Robi dokładny raport o szyfrowaniu strony.	testssl https://example.com	Writes a detailed report on a site's encryption.
+www	weevely	Weevely	Tworzy webshell w PHP do ćwiczeń na własnym serwerze.	weevely generate moje-haslo agent.php	Creates a PHP webshell for practice on your own server.
+podsluch	tcpdump	tcpdump	Nagrywa ruch sieciowy w terminalu.	sudo tcpdump -i lo -c 20	Records network traffic in the terminal.
+podsluch	tshark	TShark	Wireshark w terminalu.	tshark -i lo -c 20	Wireshark in the terminal.
+podsluch	bettercap	bettercap	Podsłuch i ataki w sieci lokalnej. Do ćwiczeń we własnej sieci.	sudo bettercap	Eavesdropping and attacks on a local network. For practice on your own.
+podsluch	dsniff	dsniff	Pokazuje hasła przesyłane bez szyfrowania.	sudo dsniff -i lo	Shows passwords sent without encryption.
+podsluch	ngrep	ngrep	Szuka tekstu w ruchu sieciowym.	sudo ngrep -d lo -q GET	Searches network traffic for text.
+podsluch	tcpflow	tcpflow	Składa pakiety w całe połączenia i zapisuje je do plików.	sudo tcpflow -c -i lo	Puts packets back together into whole connections and saves them to files.
+wifi	aircrack-ng	Aircrack-ng	Zestaw do sprawdzania zabezpieczeń Wi-Fi. Wymaga karty z trybem monitora.	sudo airmon-ng	A kit for checking Wi-Fi security. Needs a card with monitor mode.
+wifi	wifite	Wifite	Automatycznie testuje własną sieć Wi-Fi.	sudo wifite	Tests your own Wi-Fi network automatically.
+wifi	reaver	Reaver	Sprawdza, czy router ma dziurawy WPS.	reaver --help	Checks whether a router has a hole in WPS.
+wifi	hcxdumptool	hcxdumptool	Zbiera dane do sprawdzenia siły hasła Wi-Fi.	hcxdumptool --help	Collects data for checking how strong a Wi-Fi password is.
+wifi	macchanger	macchanger	Zmienia adres MAC karty sieciowej.	macchanger -l	Changes a network card's MAC address.
+hasla	john	John the Ripper	Sprawdza siłę haseł, próbując je odgadnąć.	john --test=1 --format=descrypt	Checks how strong passwords are by trying to guess them.
+hasla	hashcat	Hashcat	Łamie hashe haseł na karcie graficznej albo procesorze.	hashcat -I	Cracks password hashes on a graphics card or processor.
+hasla	hydra	Hydra	Zgaduje hasła do usług sieciowych, np. SSH i FTP.	hydra -h	Guesses passwords to network services such as SSH and FTP.
+hasla	medusa	Medusa	Podobna do Hydry, obsługuje trochę inne protokoły.	medusa -d	Similar to Hydra, with slightly different protocols.
+hasla	ncrack	Ncrack	Zgaduje hasła do zdalnego pulpitu i SSH.	ncrack --help	Guesses remote desktop and SSH passwords.
+hasla	hashid	hashID	Rozpoznaje typ hasha.	hashid 5f4dcc3b5aa765d61d8327deb882cf99	Recognizes the type of a hash.
+hasla	crunch	crunch	Tworzy listy słów według wzoru.	crunch 4 4 0123456789 | head	Creates wordlists from a pattern.
+hasla	cewl	CeWL	Robi listę słów z tekstu strony.	cewl http://example.com	Makes a wordlist from the text of a site.
+hasla	fcrackzip	fcrackzip	Odgaduje hasła do archiwów ZIP.	fcrackzip --help	Guesses passwords to ZIP archives.
+hasla	pdfcrack	pdfcrack	Odgaduje hasła do plików PDF.	pdfcrack --help	Guesses passwords to PDF files.
+kod	gdb	GDB	Debugger. Zatrzymuje program i pokazuje krok po kroku, co robi.	gdb /bin/ls	A debugger. Pauses a program and shows step by step what it does.
+kod	strace	strace	Pokazuje wywołania systemowe programu, np. jakie pliki otwiera.	strace -c ls	Shows a program's system calls, such as which files it opens.
+kod	ltrace	ltrace	Pokazuje, jakich funkcji bibliotek używa program.	ltrace -c ls	Shows which library functions a program uses.
+kod	checksec	checksec	Sprawdza zabezpieczenia wbudowane w program.	checksec --file=/bin/ls	Checks the protections built into a program.
+kod	binwalk	Binwalk	Rozpakowuje oprogramowanie routerów i kamer.	binwalk /bin/ls	Unpacks router and camera firmware.
+kod	apktool	Apktool	Rozpakowuje aplikacje na Androida.	apktool --version	Unpacks Android apps.
+kod	python3	Python (pwntools, Scapy)	Do własnych skryptów: exploitów (pwntools) i pakietów (Scapy).	python3 -c "from pwn import *; print(cyclic(40))"	For your own scripts: exploits (pwntools) and packets (Scapy).
+slady	exiftool	ExifTool	Pokazuje, co zdjęcie zdradza o autorze: miejsce, aparat, datę.	exiftool /usr/share/fury/logo.png	Shows what a photo gives away about its author: place, camera, date.
+slady	fls	Sleuth Kit	Przegląda obrazy dysków i skasowane pliki.	fls -V	Browses disk images and deleted files.
+slady	foremost	Foremost	Odzyskuje skasowane pliki, rozpoznając je po nagłówkach.	foremost -h	Recovers deleted files by recognizing their headers.
+slady	photorec	PhotoRec	Odzyskuje zdjęcia i dokumenty z pendrive'ów i kart.	sudo photorec	Recovers photos and documents from USB sticks and cards.
+slady	testdisk	TestDisk	Odzyskuje skasowane partycje.	sudo testdisk	Recovers deleted partitions.
+slady	ddrescue	ddrescue	Ratuje dane z sypiącego się dysku.	ddrescue --help	Rescues data from a failing disk.
+slady	steghide	Steghide	Ukrywa pliki w zdjęciach i je wyciąga.	steghide --help	Hides files in photos and gets them out.
+slady	stegseek	Stegseek	Odgaduje hasło do danych ukrytych w zdjęciu.	stegseek --help	Guesses the password to data hidden in a photo.
+slady	yara	YARA	Szuka złośliwych plików według reguł.	yara --help	Finds malicious files using rules.
+obrona	lynis	Lynis	Sprawdza zabezpieczenia tego komputera i radzi, co poprawić.	sudo lynis audit system --quick	Checks this computer's security and suggests what to improve.
+obrona	rkhunter	rkhunter	Szuka rootkitów, czyli programów, które ukrywają włamanie.	sudo rkhunter --check --sk	Looks for rootkits, programs that hide a break-in.
+obrona	chkrootkit	chkrootkit	Też szuka rootkitów, ale innymi metodami niż rkhunter.	sudo chkrootkit -q	Also looks for rootkits, in different ways than rkhunter.
+obrona	torsocks	Tor	Przepuszcza wybrany program przez sieć Tor.	sudo systemctl start tor && sleep 8 && torsocks curl -s https://check.torproject.org/api/ip	Sends a chosen program through the Tor network.
+obrona	proxychains4	ProxyChains	Przepuszcza program przez serwery proxy, domyślnie przez Tora.	sudo systemctl start tor && sleep 8 && proxychains4 -q curl -s https://check.torproject.org/api/ip	Sends a program through proxy servers, Tor by default.

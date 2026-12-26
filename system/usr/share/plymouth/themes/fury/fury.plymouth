@@ -1,0 +1,7 @@
+[Plymouth Theme]
+Name=Fury
+Description=Ekran startowy FuryOS
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/fury
+ScriptFile=/usr/share/plymouth/themes/fury/fury.script

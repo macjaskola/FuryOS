@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install on a disk
+Name[pl]=Zainstaluj na dysku
+Comment=Installs FuryOS on this computer
+Comment[pl]=Instaluje FuryOS na tym komputerze
+Exec=/usr/lib/fury/instaluj
+Icon=fury
+Terminal=false
+StartupNotify=true

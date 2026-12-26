@@ -1,0 +1,15 @@
+#!/bin/sh
+# Zamienia kopię z pendrive'a w zwykły system na dysku. Uruchamia to instalator.
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin
+rm -f /etc/systemd/system/*/fury-live.service /etc/systemd/system/*/fury-straznik.service /etc/systemd/system/fury-live.service /etc/systemd/system/fury-straznik.service /usr/lib/fury/live /usr/lib/fury/zaufaj /usr/lib/fury/straznik /usr/share/fury/instaluj.desktop
+rm -rf /etc/systemd/system/apparmor.service.d
+apt-get purge -yq live-boot live-boot-initramfs-tools calamares
+apt-get autoremove --purge -yq
+# pakiet, który przy aktualizacjach odświeża program startowy; inny dla UEFI, inny dla starego BIOS-u
+if [ -d /sys/firmware/efi ]; then P=grub-efi-; else P=grub-pc_; fi
+for f in /usr/share/fury/pakiety/$P*.deb; do [ -f "$f" ] && dpkg -i "$f"; done; rm -rf /usr/share/fury/pakiety
+rm -rf /etc/calamares; rm -f /usr/share/fury/po-instalacji
+# pytanie o hasło do dysku w języku wybranym w instalatorze
+. /etc/default/locale; case "$LANG" in pl*) ;; *) sed -i 's/Podaj hasło do dysku/Enter the disk password/; s/Złe hasło. Spróbuj jeszcze raz./Wrong password. Try again./' /usr/share/plymouth/themes/fury/fury.script;; esac
+update-initramfs -c -k all

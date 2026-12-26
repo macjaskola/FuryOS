@@ -1,0 +1,12 @@
+#!/bin/bash
+# Otwiera terminal z narzędziem: co robi, przykład do skopiowania i zwykła linia poleceń.  narzedzie <polecenie>
+. /usr/lib/fury/jezyk
+IFS=$'\t' read -r kat cmd nazwa opis przyklad opis_en < <(awk -F'\t' -v c="$1" '$2==c' /usr/share/fury/narzedzia.tsv)
+[ -n "$cmd" ] || exit 1
+if [ "$2" != okno ]; then exec xfce4-terminal --title="$nazwa" --icon="fury-kat-$kat" -x "$0" "$cmd" okno; fi   # argument, nie zmienna: otwarty już terminal nie przekazałby zmiennej
+Z=$'\e[38;2;255;106;61m'; S=$'\e[38;2;155;163;176m'; B=$'\e[1m'; N=$'\e[0m'
+printf '\n  %s%s%s\n  %s\n\n  %s%s%s\n  %s%s%s\n' "$B$Z" "$nazwa" "$N" "$(t "$opis" "$opis_en")" "$S" "$(t "Przykład (naciśnij strzałkę w górę, żeby go wstawić):" "Example (press the up arrow to insert it):")" "$N" "$B" "$przyklad" "$N"
+case "$przyklad" in *"localhost:3000"*|*"localhost 3000"*|*"3000 -c"*) printf '  %s%s%s\n' "$S" "$(t "Adres localhost:3000 to Poligon. Włącz go najpierw w menu, w kategorii Nauka." "The address localhost:3000 is the Training Ground. Start it first from the menu, under Learning.")" "$N";; esac
+printf '  %s%s: %s --help%s\n\n' "$S" "$(t "Wszystkie opcje" "All options")" "$cmd" "$N"
+export FURY_PRZYKLAD="$przyklad"
+exec bash --rcfile <(cat ~/.bashrc 2>/dev/null; echo 'history -s -- "$FURY_PRZYKLAD"; unset FURY_PRZYKLAD')

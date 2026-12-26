@@ -1,0 +1,10 @@
+#!/bin/sh
+# Szybki przegląd zabezpieczeń dla ciekawskich: sudo sh /usr/share/fury/kontrola
+. /usr/lib/fury/jezyk; n() { echo "== $(t "$1" "$2")$3"; }
+D1=$(t "profili w trybie blokowania" "profiles enforced"); Z=$(t "L = zablokowany" "L = locked"); B=$(t brak none); export LC_ALL=C PATH=/usr/sbin:/usr/bin
+n dysk disk; lsblk -o NAME,TYPE,FSTYPE,SIZE,MOUNTPOINTS | grep -v zram; D=$(blkid -t TYPE=crypto_LUKS -o device | head -1); [ -n "$D" ] && cryptsetup luksDump "$D" | grep -E "Version|PBKDF:|Cipher:|Memory:" | sort -u
+n zapora firewall; ufw status verbose | head -4; n "porty otwarte na sieć" "ports open to the network"; ss -tulnH | grep -v -E "127.0.0|::1" || echo "$B"
+echo "== AppArmor: $(aa-status --enforced 2>/dev/null) $D1"; echo "== root: $(passwd -S root | cut -d' ' -f2) ($Z)"
+n "program startowy" "boot loader" ": $(dpkg -l grub-efi-amd64 grub-pc grub-efi-arm64 shim-signed 2>/dev/null | awk '/^ii/{printf $2" "}')"; dpkg -l live-boot calamares 2>/dev/null | grep ^ii
+n aktualizacje updates; systemctl list-timers --no-legend apt-daily.timer apt-daily-upgrade.timer | cut -c1-60; apt-get update 2>&1 | tail -2; unattended-upgrade --dry-run --verbose 2>&1 | grep -E "Allowed|No packages|will be|ERROR" | cut -c1-240
+n problemy problems; systemctl --failed --no-legend; free -m | sed -n 1,2p; systemd-analyze | head -1

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Directory
+Name=Sniffing
+Name[pl]=Podsłuch
+Comment=Watching network traffic
+Comment[pl]=Podgląd ruchu w sieci
+Icon=fury-kat-podsluch

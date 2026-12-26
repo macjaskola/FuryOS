@@ -1,0 +1,82 @@
+/* Motyw Fury: grafit, płaskie powierzchnie i jeden żarowy akcent. Podstawą jest wbudowana ciemna Adwaita. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@define-color dno #101217; @define-color tlo #16181D; @define-color pow #1D2026; @define-color pow2 #262A32; @define-color linia #2B3039; @define-color ramka #3B424E;
+@define-color tekst #E8EAEE; @define-color cichy #9BA3B0; @define-color zar #FF6A3D; @define-color atrament #14161B;
+@define-color theme_bg_color #16181D; @define-color theme_fg_color #E8EAEE; @define-color theme_base_color #1D2026; @define-color theme_text_color #E8EAEE;
+@define-color theme_selected_bg_color #FF6A3D; @define-color theme_selected_fg_color #14161B; @define-color borders #2B3039; @define-color insensitive_fg_color #6F7785;
+@define-color theme_unfocused_bg_color #16181D; @define-color theme_unfocused_fg_color #9BA3B0; @define-color theme_unfocused_base_color #1D2026;
+* { outline-color: alpha(@zar,.7); }
+window, .background, dialog, notebook > stack, .view-frame { background-color: @tlo; color: @tekst; }
+.view, iconview, treeview.view, textview text, list, flowbox { background-color: @pow; color: @tekst; }
+.view:selected, iconview:selected, treeview.view:selected, row:selected, .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, row:selected:backdrop { background-color: #4A2E27; color: #fff; }
+text selection, entry selection, label selection { background-color: @zar; color: @atrament; }
+row:hover { background-color: @pow2; }
+
+button { background-image: none; background-color: @pow2; border: 1px solid @ramka; border-radius: 4px; color: @tekst; box-shadow: none; text-shadow: none; padding: 5px 12px; transition: none; }
+button:hover { background-color: #323843; border-color: #505A69; }
+button:active, button:checked { background-color: #3B424E; border-color: @zar; }
+button:disabled { background-color: @tlo; border-color: @linia; color: @insensitive_fg_color; }
+button.suggested-action { background-color: @zar; border-color: @zar; color: @atrament; } button.suggested-action:hover { background-color: #FF8159; border-color: #FF8159; }
+button.destructive-action { background-color: #C2321C; border-color: #C2321C; color: #fff; }
+button.flat, toolbar button, button.image-button.flat { background-color: transparent; border-color: transparent; }
+button.flat:hover, toolbar button:hover { background-color: @pow2; border-color: transparent; }
+entry, spinbutton { background-image: none; background-color: @dno; border: 1px solid @ramka; border-radius: 4px; color: @tekst; box-shadow: none; min-height: 28px; }
+entry:focus, spinbutton:focus { border-color: @zar; box-shadow: none; }
+check, radio { background-image: none; background-color: @dno; border-color: #586272; color: @atrament; box-shadow: none; } check:checked, radio:checked, check:indeterminate { background-image: none; background-color: @zar; border-color: @zar; color: @atrament; }
+switch { background-color: @pow2; border-color: @ramka; } switch:checked { background-image: none; background-color: @zar; border-color: @zar; } switch slider { background-image: none; background-color: #E8EAEE; border: none; box-shadow: none; }
+scale trough, progressbar trough, levelbar trough { background-color: @pow2; border: none; border-radius: 2px; } scale highlight, progressbar progress { background-image: none; background-color: @zar; border: none; border-radius: 2px; } progressbar trough, progressbar progress { min-height: 6px; }
+scrollbar { background-color: transparent; border: none; } scrollbar slider { min-width: 7px; min-height: 30px; margin: 2px; border: none; border-radius: 4px; background-color: #444C59; } scrollbar slider:hover { background-color: #5F6979; } scrollbar slider:active { background-color: @zar; }
+menubar { background-color: @tlo; border: none; } menubar > menuitem { padding: 5px 9px; color: @cichy; } menubar > menuitem:hover { background-color: @pow2; color: #fff; box-shadow: none; }
+menu, .menu, .context-menu, popover.background { background-color: @pow; border: 1px solid @ramka; border-radius: 0; padding: 4px 0; } menu menuitem { padding: 6px 12px; } menu menuitem:hover, modelbutton:hover { background-color: #343A45; color: #fff; } menu separator { background-color: @linia; margin: 4px 0; }
+toolbar, .inline-toolbar, searchbar > revealer > box, actionbar > revealer > box, statusbar { background-image: none; background-color: @tlo; border-color: @linia; }
+notebook > header { background-color: @tlo; border-color: @linia; } notebook > header tab { background: none; border: none; padding: 7px 14px; color: @cichy; box-shadow: none; } notebook > header tab:hover { color: @tekst; } notebook > header tab:checked, notebook > header.top > tabs > tab:checked, notebook > header.top > tabs > tab:checked:hover, notebook > header.top > tabs > tab:checked:backdrop { color: #fff; box-shadow: inset 0 -2px @zar; } notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 2px @zar; } notebook > header.left > tabs > tab:checked { box-shadow: inset -2px 0 @zar; } notebook > header.right > tabs > tab:checked { box-shadow: inset 2px 0 @zar; }
+tooltip, tooltip.background { background-color: @dno; border: 1px solid @ramka; border-radius: 0; } tooltip label { color: @tekst; } tooltip decoration { background: none; }
+treeview.view header button { background-image: none; background-color: @tlo; border: none; border-bottom: 1px solid @linia; border-radius: 0; color: @cichy; font-weight: 500; padding: 5px 8px; } treeview.view header button:hover { color: @tekst; }
+frame > border { border-color: @linia; border-radius: 4px; } separator { background-color: @linia; } paned > separator { background-image: none; background-color: @linia; }
+.sidebar, .sidebar .view, .sidebar list, placessidebar list { background-color: @dno; }
+
+/* programy, które rysują belkę same, dostają taką samą jak reszta okien */
+headerbar { background-image: none; background-color: @dno; border: none; border-bottom: 1px solid @linia; box-shadow: inset 0 2px @zar; color: @tekst; min-height: 34px; padding: 0 0 0 8px; border-radius: 0; } headerbar:backdrop { background-color: @tlo; box-shadow: inset 0 1px @linia; }
+headerbar .title { font-weight: 500; } headerbar button.titlebutton, button.titlebutton { min-width: 44px; min-height: 34px; padding: 0; margin: 0; border: none; border-radius: 0; background: none; } button.titlebutton:hover { background-color: #2A2F38; } button.titlebutton.close:hover { background-color: #E5432D; color: #fff; }
+decoration, .solid-csd decoration { border-radius: 0; box-shadow: none; border: none; background-color: @ramka; padding: 1px; } .csd.popup decoration, tooltip.csd decoration { padding: 0; background: none; }
+
+/* okna w tle zostają w tych samych kolorach, tylko lekko przygaszone */
+window:backdrop, .background:backdrop, dialog:backdrop, notebook > stack:backdrop, notebook > header:backdrop, menubar:backdrop, toolbar:backdrop, statusbar:backdrop { background-color: @tlo; color: #B9BFC9; }
+.view:backdrop, iconview:backdrop, treeview.view:backdrop, list:backdrop, textview text, .view text, textview text:backdrop { background-color: @pow; color: #D3D7DE; }
+button:backdrop { background-image: none; background-color: @pow2; border-color: @ramka; color: #B9BFC9; } button.flat:backdrop, toolbar button:backdrop, button.titlebutton:backdrop { background-color: transparent; border-color: transparent; }
+entry:backdrop, spinbutton:backdrop { background-image: none; background-color: @dno; border-color: @ramka; color: #B9BFC9; } separator:backdrop, frame > border:backdrop { background-color: @linia; border-color: @linia; }
+switch:backdrop { background-image: none; background-color: @pow2; border-color: @ramka; } switch:checked:backdrop, check:checked:backdrop, radio:checked:backdrop, scale highlight:backdrop, progressbar progress:backdrop { background-image: none; background-color: #C9552F; border-color: #C9552F; } switch slider:backdrop { background-image: none; background-color: #C9CFDA; }
+.sidebar:backdrop, .sidebar .view:backdrop, .sidebar list:backdrop { background-color: @dno; }
+
+.thunar .sidebar .view:selected { background-color: #3A2A27; }
+.thunar .standard-view .view, .thunar .standard-view .view:backdrop { background-color: @tlo; }
+
+/* Pasek zadań */
+.xfce4-panel.background { background-color: @dno; color: @tekst; border: none; box-shadow: inset 0 1px @linia; }
+.xfce4-panel button { background: none; border: none; border-radius: 0; box-shadow: none; color: @tekst; padding: 0 6px; } .xfce4-panel button:hover { background-color: #232730; } .xfce4-panel button:active, .xfce4-panel button:checked { background-color: #2B3039; }
+.xfce4-panel #whiskermenu-button { padding: 0 9px; } .xfce4-panel #whiskermenu-button:checked { background-color: #2B3039; box-shadow: inset 0 -2px @zar; }
+.xfce4-panel #pager-button { min-width: 20px; padding: 0 3px; color: @cichy; } .xfce4-panel #pager-button:checked { background: none; color: @zar; font-weight: 700; }
+.xfce4-panel #clock-button label { font-feature-settings: "tnum"; }
+
+/* Menu */
+#whiskermenu-window { background-color: @pow; border: 1px solid @ramka; }
+#whiskermenu-window frame, #whiskermenu-window scrolledwindow, #whiskermenu-window viewport, #whiskermenu-window .view, #whiskermenu-window treeview, #whiskermenu-window iconview { background-color: transparent; border: none; }
+#whiskermenu-window .view:selected, #whiskermenu-window treeview:selected, #whiskermenu-window .view:hover { background-color: #343A45; color: #fff; }
+ #whiskermenu-window button { background: none; border-color: transparent; border-radius: 0; padding: 2px 8px; } #whiskermenu-window button:hover { background-color: @pow2; } #whiskermenu-window button:checked { background-color: #343A45; box-shadow: inset 2px 0 @zar; }
+
+/* Ikony pulpitu i powiadomienia */
+XfdesktopIconView { -XfdesktopIconView-ellipsize-icon-labels: 0; -XfdesktopIconView-cell-text-width-proportion: 2.2; }
+XfdesktopIconView.view { background: transparent; color: #fff; text-shadow: 0 1px 3px #000; } XfdesktopIconView.view:backdrop, XfdesktopIconView.view .label, XfdesktopIconView.view .label:backdrop { background: transparent; color: #fff; } XfdesktopIconView.view:active, XfdesktopIconView.view .label:selected { background-color: alpha(@zar,.55); }
+#XfceNotifyWindow { background-color: @pow; border: 1px solid @ramka; border-left: 3px solid @zar; border-radius: 0; } #XfceNotifyWindow label { color: @tekst; }
+/* Ekran logowania */
+#panel_window { background-color: transparent; background-image: none; color: #fff; } #login_window { background-color: alpha(@tlo,.96); border: 1px solid @ramka; border-top: 2px solid @zar; border-radius: 0; }
+
+/* resztki fabrycznego niebieskiego: zaznaczenia z klawiatury, odnośniki, paski, prostokąt zaznaczania */
+.view:selected:focus, .view text:selected, .view text:selected:focus, textview text:selected, textview text:selected:focus, iconview:selected:focus, iconview text:selected, iconview text:selected:focus, treeview.view:selected:focus, row:selected:focus, row.activatable:selected, row.activatable:selected:backdrop, flowbox flowboxchild:selected, calendar:selected, .gtkstyle-fallback:selected, .content-view .tile:selected, .content-view .tile:active, menuitem.button.flat:selected { background-color: #4A2E27; color: #fff; }
+.view text selection, .view text selection:focus, textview text selection, textview text selection:focus, entry selection:focus, spinbutton:not(.vertical) selection, spinbutton:not(.vertical) selection:focus, label selection:focus { background-color: @zar; color: @atrament; }
+.rubberband, rubberband, .content-view rubberband, .content-view .rubberband, treeview.view rubberband, flowbox rubberband { background-color: alpha(@zar,.18); border: 1px solid @zar; }
+button:link > label, button:link, *:link { color: #FF8A63; } button:link > label:hover, button:link:hover, *:link:hover { color: #FFB08F; } button:visited > label, button:visited, *:link:visited { color: #D98A6E; } *:link:active, button:link > label:active { color: @zar; }
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover { background-color: #343A45; } levelbar block.high, levelbar block:not(.empty), levelbar block:not(.empty):backdrop { background-color: @zar; border-color: @zar; }
+button.suggested-action:backdrop { background-image: none; background-color: #C9552F; border-color: #C9552F; color: @atrament; } button.suggested-action:disabled, button.suggested-action:disabled:backdrop { background-image: none; background-color: @tlo; border-color: @linia; color: @insensitive_fg_color; }
+treeview entry:focus, treeview entry.flat:focus, entry progress, spinbutton:not(.vertical) progress { border-color: @zar; } entry image:active { color: @zar; } scrollbar button:active { color: @zar; } scrollbar slider:hover:active { background-color: @zar; }
+treeview.view.progressbar { background-image: none; background-color: @zar; color: @atrament; } treeview.view.trough:selected, treeview.view.trough:selected:focus { background-color: #33201B; } treeview.view acceleditor > label { background-color: #4A2E27; } paned > separator:selected { background-image: none; background-color: @zar; }

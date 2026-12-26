@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Training Ground
+Name[pl]=Poligon
+Comment=An online shop with holes left in on purpose
+Comment[pl]=Celowo dziurawy sklep do ćwiczenia ataków
+Exec=/usr/lib/fury/poligon
+Icon=fury-poligon
+Terminal=false
+Categories=X-Fury-nauka;
+Keywords=juice;shop;owasp;training;
+Keywords[pl]=juice;shop;owasp;trening;

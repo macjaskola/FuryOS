@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Fury
+Comment=Nocny motyw FuryOS
+[X-GNOME-Metatheme]
+GtkTheme=Fury
+MetacityTheme=Fury
+IconTheme=Fury

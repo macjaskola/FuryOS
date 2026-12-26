@@ -1,0 +1,12 @@
+[org.gnome.nm-applet]
+disable-connected-notifications=true
+disable-disconnected-notifications=true
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+accent-color='orange'
+gtk-theme='Fury'
+icon-theme='Fury'
+font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
+[org.gnome.desktop.wm.preferences]
+button-layout='icon:minimize,maximize,close'

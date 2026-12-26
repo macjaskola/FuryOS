@@ -1,0 +1,6 @@
+Name: Blokada po wielu zlych haslach
+Default: yes
+Priority: 0
+Auth-Type: Primary
+Auth:
+	[default=die]	pam_faillock.so authfail

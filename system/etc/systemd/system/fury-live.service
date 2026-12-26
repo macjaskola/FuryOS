@@ -1,0 +1,12 @@
+[Unit]
+Description=FuryOS z pendrive'a: ustawienie hasla do konta
+ConditionKernelCommandLine=boot=live
+After=plymouth-start.service systemd-user-sessions.service systemd-ask-password-plymouth.path
+Before=display-manager.service plymouth-quit.service plymouth-quit-wait.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+ExecStart=/usr/lib/fury/live
+[Install]
+WantedBy=multi-user.target

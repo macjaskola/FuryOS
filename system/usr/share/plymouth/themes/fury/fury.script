@@ -1,0 +1,32 @@
+Window.SetBackgroundTopColor(0.063, 0.071, 0.090); Window.SetBackgroundBottomColor(0.063, 0.071, 0.090);
+# Rozdzielczość potrafi zmienić się w trakcie startu, dlatego wymiary sprawdzamy przy każdej klatce i w razie czego układamy wszystko od nowa.
+logo0 = Image("logo.png"); l = Sprite(); rynna = Image("rynna.png"); r = Sprite(rynna); klocki = Image("klocki.png"); k = Sprite(klocki);
+napis = Sprite(); pole = Sprite(); uwaga = Sprite(); napis.t = ""; pole.t = ""; uwaga.t = "";
+W = 0; H = 0; X0 = 0; Y0 = 0; S = 1; DOL = 0; RX = 0; RY = 0; t = 0; pasek = 1;
+fun tekst(sp, tx, dy, c) { sp.t = tx; sp.dy = dy; sp.c = c; if (tx == "") { sp.SetOpacity(0); return; } i = Image.Text(tx, c, c, c, "DejaVu Sans 12"); m = W - 16; if (i.GetWidth() > m) i = i.Scale(m, Math.Int(i.GetHeight() * m / i.GetWidth())); sp.SetImage(i); sp.SetPosition(X0 + W/2 - i.GetWidth()/2, Y0 + DOL + dy*S, 10); sp.SetOpacity(1); }
+fun widok(o) { global.pasek = o; r.SetOpacity(o); k.SetOpacity(o); }
+fun uloz() {
+  global.W = Window.GetWidth(); global.H = Window.GetHeight(); global.X0 = Window.GetX(); global.Y0 = Window.GetY();
+  s = H / 800; if (s > 1) s = 1; global.S = s; lw = logo0.GetWidth(); lh = logo0.GetHeight(); obraz = logo0;
+  if (s < 0.7) { lw = Math.Int(lw * s / 0.7); lh = Math.Int(lh * s / 0.7); obraz = logo0.Scale(lw, lh); }
+  y = H*0.40 - lh/2; if (y < 0) y = 0; global.DOL = y + lh; l.SetImage(obraz); l.SetPosition(X0 + W/2 - lw/2, Y0 + y, 1);
+  global.RX = W/2 - rynna.GetWidth()/2; global.RY = DOL + 107*S; r.SetPosition(X0 + RX, Y0 + RY, 2);
+  tekst(napis, napis.t, 75, 1); tekst(pole, pole.t, 123, 0.95); if (uwaga.t != "") tekst(uwaga, uwaga.t, uwaga.dy, uwaga.c);
+}
+uloz();
+fun klatka() {
+  if (Window.GetWidth() != W || Window.GetHeight() != H || Window.GetX() != X0 || Window.GetY() != Y0) uloz();
+  global.t++; w = klocki.GetWidth(); d = rynna.GetWidth(); x = (global.t * 4) % (d + w) - w; o = 0; c = w;
+  if (x < 0) { o = 0 - x; c = w + x; x = 0; }
+  if (x + c > d) c = d - x;
+  if (c > 0) { k.SetImage(klocki.Crop(o, 0, c, 3)); k.SetPosition(X0 + RX + x, Y0 + RY, 3); }
+}
+Plymouth.SetRefreshFunction(klatka);
+fun haslo(pyt, n) { widok(0); if (String(pyt).SubString(0, 6) == "Please") pyt = "Podaj hasło do dysku"; tekst(napis, pyt, 75, 1); g = ""; for (i = 0; i < n; i++) g += "● "; if (n == 0) g = "▏"; tekst(pole, g, 123, 0.95); }
+fun zwykly() { widok(1); tekst(napis, "", 75, 1); tekst(pole, "", 123, 1); }
+Plymouth.SetDisplayPasswordFunction(haslo); Plymouth.SetDisplayNormalFunction(zwykly);
+fun komunikat(t2) {
+  if (String(t2).SubString(0, 10) == "cryptsetup") { if (String(t2).SubString(12, 17) == "ERROR") tekst(uwaga, "Złe hasło. Spróbuj jeszcze raz.", 187, 0.9); }
+  else tekst(uwaga, t2, 203, 0.8);
+}
+Plymouth.SetMessageFunction(komunikat); Plymouth.SetHideMessageFunction(fun (t2) { tekst(uwaga, "", 203, 0.8); });

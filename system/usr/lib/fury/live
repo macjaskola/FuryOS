@@ -1,0 +1,27 @@
+#!/bin/sh
+# Jedyne konto w systemie z pendrive'a. Hasło ustawia człowiek przy każdym starcie, a konto żyje tylko w pamięci.
+K=fury
+# angielską wersję wybiera się w menu startowym
+export LANG=pl_PL.UTF-8; case " $(cat /proc/cmdline) " in *" fury.lang=en "*) LANG=en_US.UTF-8; echo "LANG=$LANG" > /etc/default/locale; systemctl set-environment "LANG=$LANG"; [ -d /etc/calamares ] && sed -i 's/^branding: .*/branding: fury-en/' /etc/calamares/settings.conf;; esac
+unset LC_ALL LC_MESSAGES; . /usr/lib/fury/jezyk
+id $K >/dev/null 2>&1 || useradd -m -s /bin/bash -c "Fury" -G sudo,audio,video,plugdev,netdev,lpadmin,bluetooth,cdrom,wireshark $K
+kom() { plymouth display-message --text="$1" 2>/dev/null || echo "$1" > /dev/console; }
+cisza() { plymouth hide-message --text="$1" 2>/dev/null || true; }
+# pyta na ekranie startowym, a gdy go nie ma (tryb bezpieczny), na zwykłej konsoli
+pytaj() { if plymouth --ping 2>/dev/null; then plymouth ask-for-password --prompt="$1"; else systemd-ask-password --timeout=0 "$1"; fi; }
+O=$(t "System działa tylko w pamięci. Po wyjęciu pendrive'a znika wszystko, razem z hasłem." "Runs in memory only. Unplug the USB stick and everything is gone, password included."); kom "$O"
+while :; do
+	a=$(pytaj "$(t "Ustaw hasło (co najmniej 8 znaków)" "Set a password (at least 8 characters)")") || { sleep 1; continue; }
+	if [ ${#a} -lt 8 ]; then kom "$(t "Hasło jest za krótkie. Wpisz co najmniej 8 znaków." "That password is too short. Use at least 8 characters.")"; continue; fi
+	b=$(pytaj "$(t "Powtórz hasło" "Repeat the password")") || continue
+	[ "$a" = "$b" ] && break
+	kom "$(t "Hasła się różnią. Zacznij od nowa." "The passwords don't match. Start again.")"
+done
+printf '%s:%s\n' $K "$a" | chpasswd; a=; b=; cisza "$O"
+# hasło zostało wpisane przed chwilą, więc pierwszy raz wchodzimy od razu; po wylogowaniu i blokadzie trzeba je podać
+P=/home/$K/$(t Pulpit Desktop); mkdir -p /etc/lightdm/lightdm.conf.d "$P" /home/$K/.config/autostart
+printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\n' $K > /etc/lightdm/lightdm.conf.d/90-live.conf
+[ -x /usr/bin/calamares ] && install -m 755 /usr/share/fury/instaluj.desktop "$P/instaluj.desktop"
+# nasz własny skrót oznaczamy jako zaufany, żeby nie straszył ostrzeżeniem
+printf '[Desktop Entry]\nType=Application\nName=Skrot instalatora\nExec=/usr/lib/fury/zaufaj\n' > /home/$K/.config/autostart/zaufaj.desktop
+chown -R $K:$K /home/$K
