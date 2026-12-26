@@ -3,7 +3,8 @@
 #   ./uruchom.sh         tak jak z pendrive'a: po zamknięciu wszystko znika
 #   ./uruchom.sh dysk    z udawanym dyskiem: możesz zainstalować system, a potem startować już z dysku
 #   ./uruchom.sh nowy    jak wyżej, ale najpierw kasuje udawany dysk i zaczyna od zera
-cd "$(dirname "$0")" || exit 1; Q=/opt/homebrew/share/qemu; I=wynik/FuryOS-arm64.iso; D=.warsztat/furyos-dysk.qcow2
+# Inny obraz: OBRAZ=ścieżka ./uruchom.sh
+cd "$(dirname "$0")" || exit 1; Q=/opt/homebrew/share/qemu; I=${OBRAZ:-wynik/FuryOS-arm64.iso}; D=.warsztat/furyos-dysk.qcow2
 command -v qemu-system-aarch64 >/dev/null || { echo "Brakuje QEMU. Zainstaluj: brew install qemu"; exit 1; }
 [ -f $I ] || { echo "Nie ma obrazu, najpierw uruchom ./zbuduj.sh"; exit 1; }
 [ "$1" = nowy ] && rm -f $D $D.nvram

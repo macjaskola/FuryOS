@@ -4,6 +4,8 @@
 
 FuryOS is a Debian 13 system for learning security and for everyday use. It runs on 64-bit computers from about 2006 on. It comes with 70 pentesting tools, each with a short description and a ready example. Metasploit, Burp Suite, ZAP and Ghidra can be added from the menu.
 
+Firefox is the default browser in the public version. An "Install Brave" icon on the desktop downloads Brave straight from its makers.
+
 The system speaks Polish and English. To start it in English, pick "Start FuryOS in English" in the boot menu.
 
 ## Try it
@@ -23,7 +25,7 @@ So far FuryOS has only been tested in virtual machines.
 - One account with a password, no guest account, direct root login locked
 - Full disk encryption (LUKS2) offered by the installer
 - Firewall that drops incoming connections
-- Daily automatic updates from Debian and Brave after installation
+- Daily automatic updates from Debian after installation, and from Brave if you install it
 - Works with Secure Boot turned on
 
 Fury Center shows the state of these protections and lets you change most of them. Its main shield is green only when everything on the list works or you've chosen to ignore a warning.
@@ -34,11 +36,12 @@ Test only your own equipment, the built-in Training Ground, or systems whose own
 
 You need a Mac with Apple silicon and QEMU (`brew install qemu`).
 
-    ./zbuduj.sh szybko   # Mac version only, for testing
-    ./zbuduj.sh          # both versions
-    ./uruchom.sh         # open FuryOS in a window
+    ./zbuduj.sh publiczny   # public version for PC and Mac: Firefox and the "Install Brave" icon
+    ./zbuduj.sh             # personal version for PC and Mac: Brave built in
+    ./zbuduj.sh szybko      # personal version, Mac only, for testing
+    ./uruchom.sh            # open the personal version in a window
 
-Images end up in `wynik/`. File names and code comments are in Polish.
+The public images end up in `wynik/do-pobrania/`, the personal ones in `wynik/`. File names and code comments are in Polish.
 
 ## Credits
 

@@ -65,20 +65,26 @@ Zaporę, aktualizacje, blokadę ekranu, hasło konta i hasło dysku sprawdzisz i
 
 ## Przeglądarka
 
-Domyślna jest Brave, która sama blokuje reklamy i śledzenie. Wyłączyliśmy w niej dodatki, których większość ludzi nie używa: portfel kryptowalut, nagrody za reklamy, VPN, asystenta AI, wiadomości i wysyłanie statystyk. Jeśli chcesz któryś z powrotem, usuń odpowiedni wpis z pliku `/etc/brave/policies/managed/fury.json`.
+System ma dwie wersje, które różnią się tylko przeglądarką:
+
+- **Do rozdawania** (`./zbuduj.sh publiczny`): jest w niej Firefox, a Brave instalujesz ikoną "Zainstaluj Brave" na pulpicie. Pobiera się prosto od autorów. W systemie z pendrive'a potrzebuje około 2 GB RAM i znika po wyłączeniu komputera.
+- **Dla siebie** (`./zbuduj.sh`): Brave jest od razu wbudowane.
+
+Brave samo blokuje reklamy i śledzenie. Wyłączyliśmy w niej dodatki, których większość ludzi nie używa: portfel kryptowalut, nagrody za reklamy, VPN, asystenta AI, wiadomości i wysyłanie statystyk. Jeśli chcesz któryś z powrotem, usuń odpowiedni wpis z pliku `/etc/brave/policies/managed/fury.json`.
 
 ## Co jest gdzie
 
 | Folder | Zawartość |
 |---|---|
 | `system/` | nasza część systemu: motyw, ustawienia, Centrum Furii, instalator |
+| `publiczna/` | to, co ma tylko wersja do rozdawania: ustawienia Firefoksa i okienko "Zainstaluj Brave" |
 | `grafika/` | logo, tapeta i skrypt, który robi z nich ikony i pozostałe tapety; własne logo podmienisz w `logo.svg` |
 | `budowa/` | lista pakietów i skrypty składające obraz |
 | `testy/` | testy, które klikają po systemie na maszynach wirtualnych |
 | `warsztat/` | maszyna wirtualna, w której powstaje obraz |
-| `wynik/` | gotowe obrazy (`amd64` na pecety, `arm64` na Maca) oraz tapety i logo |
+| `wynik/` | gotowe obrazy (`amd64` na pecety, `arm64` na Maca) oraz tapety i logo; obrazy do rozdawania są w `wynik/do-pobrania/` |
 
-Po zmianach: `./zbuduj.sh szybko` (tylko wersja na Maca) albo `./zbuduj.sh` (obie).
+Po zmianach: `./zbuduj.sh szybko` (tylko wersja na Maca) albo `./zbuduj.sh` (obie). Wersja do rozdawania: `./zbuduj.sh publiczny`.
 
 ## Licencja
 

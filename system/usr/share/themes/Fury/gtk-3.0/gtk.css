@@ -16,8 +16,8 @@ button { background-image: none; background-color: @pow2; border: 1px solid @ram
 button:hover { background-color: #323843; border-color: #505A69; }
 button:active, button:checked { background-color: #3B424E; border-color: @zar; }
 button:disabled { background-color: @tlo; border-color: @linia; color: @insensitive_fg_color; }
-button.suggested-action { background-color: @zar; border-color: @zar; color: @atrament; } button.suggested-action:hover { background-color: #FF8159; border-color: #FF8159; }
-button.destructive-action { background-color: #C2321C; border-color: #C2321C; color: #fff; }
+button.suggested-action, button.suggested-action:active, button.suggested-action:checked { background-image: none; background-color: @zar; border-color: @zar; color: @atrament; } button.suggested-action:hover { background-image: none; background-color: #FF8159; border-color: #FF8159; }
+button.destructive-action, button.destructive-action:hover, button.destructive-action:active { background-image: none; background-color: #C2321C; border-color: #C2321C; color: #fff; }
 button.flat, toolbar button, button.image-button.flat { background-color: transparent; border-color: transparent; }
 button.flat:hover, toolbar button:hover { background-color: @pow2; border-color: transparent; }
 entry, spinbutton { background-image: none; background-color: @dno; border: 1px solid @ramka; border-radius: 4px; color: @tekst; box-shadow: none; min-height: 28px; }

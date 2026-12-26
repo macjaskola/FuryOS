@@ -1,0 +1,11 @@
+[Desktop Entry]
+NoDisplay=true
+Version=1.0
+Icon=firefox-esr
+Type=X-XFCE-Helper
+Name=Firefox
+StartupNotify=true
+X-XFCE-Binaries=firefox-esr;
+X-XFCE-Category=WebBrowser
+X-XFCE-Commands=%B;
+X-XFCE-CommandsWithParameter=%B "%s";

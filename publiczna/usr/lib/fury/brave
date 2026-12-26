@@ -1,0 +1,80 @@
+#!/usr/bin/python3 -I
+"""Okienko „Zainstaluj Brave”: pobiera przeglądarkę prosto od jej autora. Z argumentem „skrot” (przy logowaniu) tylko pilnuje ikony na pulpicie."""
+import glob, hashlib, os, re, subprocess, sys, threading
+import gi; gi.require_version("Gtk", "3.0")
+from gi.repository import Gio, GLib, Gtk
+PL = GLib.get_language_names()[0].startswith("pl")
+def T(pl, en): return pl if PL else en
+GLib.set_prgname("fury-brave")   # inaczej pasek bierze to okienko za samą przeglądarkę
+LIVE = "boot=live" in open("/proc/cmdline").read(); BRAVE = "/usr/bin/brave-browser-stable"; WZOR = "/usr/share/applications/fury-brave.desktop"; UST = GLib.get_user_config_dir()
+
+def ikona(): return os.path.join(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP) or os.path.expanduser("~/Desktop"), "fury-brave.desktop")
+def zdejmij_ikone():
+    f = ikona()
+    if os.path.isfile(f) and "\nExec=/usr/lib/fury/brave\n" in open(f).read(): os.remove(f)
+def skrot():
+    """Kładzie ikonę na pulpicie raz. Jeśli ktoś ją usunie, już nie wraca, a po instalacji Brave znika."""
+    subprocess.run(["xdg-user-dirs-update"]); f = ikona(); zn = f"{UST}/fury/skrot-brave"
+    if os.path.exists(BRAVE): return zdejmij_ikone()
+    if not os.path.exists(WZOR): return
+    w = open(WZOR, "rb").read()
+    if not os.path.exists(zn):
+        os.makedirs(os.path.dirname(f), exist_ok=True); os.makedirs(os.path.dirname(zn), exist_ok=True); open(f, "wb").write(w); os.chmod(f, 0o755); open(zn, "w").close()
+    # nasz własny skrót oznaczamy jako zaufany, żeby nie straszył ostrzeżeniem
+    if os.path.exists(f) and open(f, "rb").read() == w: Gio.File.new_for_path(f).set_attribute_string("metadata::xfce-exe-checksum", hashlib.sha256(w).hexdigest(), Gio.FileQueryInfoFlags.NONE, None)
+
+def przypnij():
+    """Brave trafia na początek paska, obok Firefoksa."""
+    for f in glob.glob(f"{UST}/xfce4/panel/docklike-*.rc"):
+        s = open(f).read()
+        if "brave-browser" not in s: open(f, "w").write(re.sub(r"(?m)^pinned=", "pinned=/usr/share/applications/brave-browser.desktop;", s, count=1))
+    subprocess.run(["xfce4-panel", "--restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def domyslna():
+    for t in ("x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"): subprocess.run(["xdg-mime", "default", "brave-browser.desktop", t])
+    f = f"{UST}/xfce4/helpers.rc"; s = open(f).read() if os.path.exists(f) else ""; os.makedirs(os.path.dirname(f), exist_ok=True)
+    open(f, "w").write("".join(l + "\n" for l in s.splitlines() if not l.startswith("WebBrowser=")) + "WebBrowser=brave\n")
+
+BLEDY = {
+    3: T("Za mało wolnej pamięci. W systemie z pendrive'a wszystko trzyma się w pamięci, a Brave zajmuje jej dużo. Użyj Firefoksa albo zainstaluj FuryOS na dysku.", "Not enough free memory. The USB version keeps everything in memory, and Brave takes up a lot of it. Use Firefox or install FuryOS on a disk.") if LIVE else T("Za mało miejsca na dysku. Zwolnij co najmniej 1 GB i spróbuj ponownie.", "Not enough disk space. Free up at least 1 GB and try again."),
+    4: T("Nie udało się pobrać Brave. Sprawdź połączenie z internetem i spróbuj ponownie.", "Brave couldn't be downloaded. Check your internet connection and try again."),
+    5: T("Plik nie ma prawidłowego podpisu autorów Brave, więc nic nie zostało zainstalowane.", "The file isn't properly signed by the makers of Brave, so nothing was installed."),
+    7: T("Przerwano, nic nie zostało zainstalowane.", "Stopped, nothing was installed."),
+    126: T("Anulowano, nic się nie zmieniło.", "Cancelled, nothing changed.")}
+class Okno(Gtk.Window):
+    def __init__(s):
+        super().__init__(title=T("Zainstaluj Brave", "Install Brave"), icon_name="fury-brave", resizable=False, window_position=Gtk.WindowPosition.CENTER); s.p = None; s.trwa = False
+        g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=20); g.set_size_request(500, -1); s.add(g)
+        n = Gtk.Box(spacing=14); i = Gtk.Image.new_from_icon_name("fury-brave", Gtk.IconSize.DIALOG); i.set_pixel_size(52); i.set_valign(Gtk.Align.START); n.pack_start(i, False, False, 0); g.pack_start(n, False, False, 0)
+        o = T("Brave to przeglądarka, która sama blokuje reklamy i śledzenie. Pobierze się prosto od jej autorów: około 160 MB. Po instalacji zajmie około 500 MB.", "Brave is a browser that blocks ads and trackers by itself. It's downloaded straight from its makers: about 160 MB. Once installed, it takes up about 500 MB.") + "\n\n" + (T("Używasz systemu z pendrive'a, więc po wyłączeniu komputera trzeba będzie pobrać Brave jeszcze raz.", "You're running from a USB stick, so you'll need to download Brave again after you shut down.") if LIVE else T("Potem Brave aktualizuje się samo, razem z systemem.", "After that, Brave updates itself along with the system."))
+        n.pack_start(Gtk.Label(label=o, xalign=0, wrap=True, max_width_chars=54), True, True, 0)
+        s.dom = Gtk.CheckButton(label=T("Ustaw jako domyślną przeglądarkę", "Make it the default browser"), active=True); g.pack_start(s.dom, False, False, 0)
+        s.pas = Gtk.ProgressBar(no_show_all=True); g.pack_start(s.pas, False, False, 0); s.st = Gtk.Label(xalign=0, wrap=True, max_width_chars=62, no_show_all=True); g.pack_start(s.st, False, False, 0)
+        b = Gtk.Box(spacing=10, halign=Gtk.Align.END); g.pack_start(b, False, False, 0); s.nie = Gtk.Button(label=T("Anuluj", "Cancel")); s.tak = Gtk.Button(label=T("Zainstaluj", "Install")); s.tak.get_style_context().add_class("suggested-action"); b.add(s.nie); b.add(s.tak)
+        s.nie.connect("clicked", lambda _: s.przerwij() if s.trwa else s.destroy()); s.tak.connect("clicked", lambda _: s.start()); s.connect("delete-event", lambda *_: s.trwa); s.connect("destroy", Gtk.main_quit)
+        s.show_all(); s.tak.grab_focus()
+        if os.path.exists(BRAVE): s.gotowe(False)
+    def napis(s, t): s.st.set_text(t); s.st.show()
+    def start(s):
+        s.trwa = True; s.tak.set_sensitive(False); s.dom.set_sensitive(False); s.nie.set_label(T("Przerwij", "Stop")); s.nie.set_sensitive(False); s.napis(T("Podaj hasło, żeby zacząć.", "Enter your password to start."))
+        s.p = subprocess.Popen(["pkexec", "/usr/lib/fury/brave-admin"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1); threading.Thread(target=s.sluchaj, args=(s.p,), daemon=True).start()
+    def sluchaj(s, p):
+        for l in p.stdout: GLib.idle_add(s.postep, l.split())
+        GLib.idle_add(s.koniec, p.wait())
+    def postep(s, l):
+        if not l: return
+        ile = float(l[1]) if len(l) > 1 else 0; s.pas.set_fraction(min(ile / 100, 1)); s.pas.show(); s.nie.set_sensitive(l[0] == "pobieranie")   # od rozpakowywania nie ma już odwrotu
+        s.napis({"klucz": T("Łączę się z serwerem Brave...", "Connecting to Brave's server..."), "pobieranie": T("Pobieram", "Downloading") + f": {ile:.0f}%"}.get(l[0], T("Instaluję...", "Installing...")))
+    def przerwij(s): s.nie.set_sensitive(False); s.napis(T("Przerywam...", "Stopping...")); s.p.stdin.close()
+    def koniec(s, kod):
+        s.trwa = False; s.pas.hide()
+        if kod == 0:
+            zdejmij_ikone(); przypnij()
+            if s.dom.get_active(): domyslna()
+            return s.gotowe(True)
+        s.tak.set_sensitive(True); s.dom.set_sensitive(True); s.nie.set_label(T("Zamknij", "Close")); s.nie.set_sensitive(True); s.napis(BLEDY.get(126 if kod == 127 else kod, T("Instalacja się nie udała. Spróbuj ponownie.", "The installation failed. Try again."))); s.tak.grab_focus()
+    def gotowe(s, nowe):
+        s.dom.hide(); s.napis(T("Gotowe. Brave jest na pasku i w menu.", "Done. Brave is on the taskbar and in the menu.") if nowe else T("Brave jest już zainstalowane.", "Brave is already installed.")); s.nie.set_label(T("Zamknij", "Close")); s.nie.set_sensitive(True); b = s.tak.get_parent(); s.tak.destroy()
+        o = Gtk.Button(label=T("Otwórz Brave", "Open Brave")); o.get_style_context().add_class("suggested-action"); o.connect("clicked", lambda _: (subprocess.Popen([BRAVE], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), s.destroy())); b.add(o); o.show(); o.grab_focus()
+if __name__ == "__main__":
+    if sys.argv[1:] == ["skrot"]: skrot()
+    else: Okno(); Gtk.main()

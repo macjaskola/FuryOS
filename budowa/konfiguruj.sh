@@ -1,29 +1,36 @@
 #!/bin/sh
 # Działa wewnątrz składanego systemu (chroot). Zamienia czystego Debiana w FuryOS.
+# WARIANT=publiczny: zamiast Brave jest Firefox, a Brave każdy instaluje sam, prosto od autora
 set -e
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
-! dpkg -s usbguard >/dev/null 2>&1   # blokowałby klawiatury i pendrive, z którego działa system
+if dpkg -s usbguard >/dev/null 2>&1; then exit 1; fi   # blokowałby klawiatury i pendrive, z którego działa system
 # --- język, klawiatura, czas
 printf 'pl_PL.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n' > /etc/locale.gen; locale-gen >/dev/null
 echo 'LANG=pl_PL.UTF-8' > /etc/default/locale; ln -sf /usr/share/zoneinfo/Europe/Warsaw /etc/localtime; echo Europe/Warsaw > /etc/timezone
 sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="pl"/;s/^XKBMODEL=.*/XKBMODEL="pc105"/' /etc/default/keyboard
-grep -q brave-browser-apt-release /etc/apt/sources.list.d/brave-browser.sources; ! grep -rqi google /etc/apt/sources.list.d   # przeglądarka aktualizuje się tylko od swojego autora
+# --- przeglądarka: aktualizuje się tylko od swojego autora
+[ "$(ls /etc/apt/sources.list.d)" = brave-browser.sources ]; grep -q brave-browser-apt-release /etc/apt/sources.list.d/brave-browser.sources
+if [ "$WARIANT" = publiczny ]; then
+	mv /etc/apt/sources.list.d/brave-browser.sources /usr/share/fury/; echo WebBrowser=firefox-esr > /etc/xdg/fury/xfce4/helpers.rc
+	sed -i 's/brave-browser\.desktop/firefox-esr.desktop/g' /etc/xdg/fury/mimeapps.list /etc/xdg/fury/xfce4/panel/docklike.rc $(grep -rl brave-browser /etc/xdg/fury*/xfce4/xfconf)
+	if grep -rq brave-browser /etc/xdg/fury*; then echo "ZOSTAŁ SKRÓT DO BRAVE" >&2; exit 1; fi
+else rm -f /usr/share/icons/hicolor/scalable/apps/fury-brave.svg; fi
 echo fury > /etc/hostname; printf '127.0.0.1\tlocalhost\n127.0.1.1\tfury\n::1\tlocalhost ip6-localhost ip6-loopback\n' > /etc/hosts
 # --- nazwa systemu (dywersja: aktualizacja base-files jej nie nadpisze)
 podmien() { dpkg-divert --quiet --local --rename --divert "$1.debian" --add "$1"; }
 podmien /usr/lib/os-release
 cat > /usr/lib/os-release <<'X'
-PRETTY_NAME="FuryOS 0.4.1"
+PRETTY_NAME="FuryOS 0.4.2"
 NAME="FuryOS"
 VERSION_ID="13"
-VERSION="0.4.1 (na bazie Debian 13 trixie)"
+VERSION="0.4.2 (na bazie Debian 13 trixie)"
 VERSION_CODENAME=trixie
 DEBIAN_CODENAME=trixie
 ID=furyos
 ID_LIKE=debian
 LOGO=fury
 X
-printf 'FuryOS 0.4.1 \\n \\l\n\n' > /etc/issue; : > /etc/motd
+printf 'FuryOS 0.4.2 \\n \\l\n\n' > /etc/issue; : > /etc/motd
 podmien /usr/share/backgrounds/xfce/xfce-x.svg; ln -s /usr/share/fury/tapeta.svg /usr/share/backgrounds/xfce/xfce-x.svg   # tylko dla monitora podłączonego później; pierwszą tapetę ustawia xfce4-desktop.xml
 # --- zabezpieczenia
 passwd -l root >/dev/null
@@ -64,7 +71,7 @@ path-exclude=/opt/brave.com/brave/locales/*
 path-include=/opt/brave.com/brave/locales/pl*
 path-include=/opt/brave.com/brave/locales/en-*
 X
-find /opt/brave.com/brave/locales -type f ! -name 'pl*' ! -name 'en-*' -delete
+[ ! -d /opt/brave.com ] || find /opt/brave.com/brave/locales -type f ! -name 'pl*' ! -name 'en-*' -delete
 find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'pl*' ! -name 'en*' ! -name locale.alias -exec rm -rf {} +
 find /usr/share/doc -type f ! -name copyright -delete; find /usr/share/doc -type l -delete; find /usr/share/doc -type d -empty -delete; rm -rf /usr/share/man/* /usr/share/help/*
 # --- ikony: Papirus w ciemnej wersji, foldery w odcieniu grafitu
@@ -91,7 +98,8 @@ m = "".join(f'<Menu><Name>fury-{k}</Name><Directory>fury-{k}.directory</Director
 s, a = re.subn(r"(<Layout>.*?)<Merge type=\"all\"/>", lambda x: x[1] + n + '<Merge type="all"/>', s, count=1, flags=re.S); i = s.rindex("</Menu>"); s = s[:i] + m + s[i:]; assert a == 1
 os.makedirs("/etc/xdg/fury/menus", exist_ok=True); open("/etc/xdg/fury/menus/xfce-applications.menu", "w").write(s)
 # (nazwa pl, nazwa en, opis pl, opis en); pusta nazwa zostaje fabryczna. Zmieniamy tylko główną część pliku, bez dodatkowych akcji
-for f, (np, ne, op, oe) in {"brave-browser": ("Brave", "Brave", "Przeglądanie stron WWW", "Browse the web"), "thunar": ("Pliki", "Files", "Przeglądanie plików i folderów", "Browse files and folders"), "xfce4-terminal": ("Terminal", "Terminal", "Wpisywanie poleceń", "Type commands"),
+PRZ = ("firefox-esr", "Firefox") if os.environ.get("WARIANT") == "publiczny" else ("brave-browser", "Brave")
+for f, (np, ne, op, oe) in {PRZ[0]: (PRZ[1], PRZ[1], "Przeglądanie stron WWW", "Browse the web"), "thunar": ("Pliki", "Files", "Przeglądanie plików i folderów", "Browse files and folders"), "xfce4-terminal": ("Terminal", "Terminal", "Wpisywanie poleceń", "Type commands"),
         "xfce4-taskmanager": ("Menedżer zadań", "Task Manager", "Działające programy, procesor i pamięć", "Running apps, processor and memory"), "org.gnome.Software": ("Oprogramowanie", "Software", "Instalowanie i usuwanie programów", "Install and remove apps"),
         "xfce-settings-manager": ("Ustawienia", "Settings", "Wygląd, ekran, klawiatura, dźwięk", "Appearance, display, keyboard, sound"), "libreoffice-writer": ("", "", "Pisanie dokumentów", "Write documents"), "libreoffice-calc": ("", "", "Arkusze i obliczenia", "Spreadsheets and sums"),
         "org.gnome.GHex": ("", "", "Podgląd i edycja plików w zapisie szesnastkowym", "View and edit files in hexadecimal")}.items():

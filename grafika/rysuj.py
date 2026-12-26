@@ -51,6 +51,9 @@ zapisz("usr/share/icons/hicolor/scalable/apps/fury-poligon.svg", S(48, 48, f'<re
 zapisz("usr/share/icons/hicolor/scalable/apps/fury-centrum.svg", S(48, 48, f'{kafel}<g fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path stroke="{TEKST}" d="M24 9l13 5v9c0 8-5 14-13 17-8-3-13-9-13-17v-9z"/><path stroke="{ZAR}" d="M25.500 15.500l-3.500 8 4.500 3-3 7.500"/></g>'), tylko_svg=True)
 zapisz("usr/share/icons/hicolor/scalable/apps/fury-pentest.svg", S(48, 48, f'{kafel}<g fill="none" stroke="{BLASK}" stroke-width="2.6" stroke-linejoin="round"><path d="M24 9l14 7v16l-14 7-14-7V16z M10 16l14 7 14-7M24 23v16"/></g>'), tylko_svg=True)
 
+# „Zainstaluj Brave”: nasz globus ze strzałką, bo logo Brave należy do jego autorów
+zapisz("usr/share/icons/hicolor/scalable/apps/fury-brave.svg", S(48, 48, f'{kafel}<g fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path stroke="{TEKST}" d="M35.500 19A13 13 0 1 0 22 34.900M9.500 22h16M22 9c-4.500 4-6 8.500-6 13s1.500 9 6 12.900M22 9c3 2.700 4.700 5.500 5.500 8.500"/><path stroke="{ZAR}" d="M33 24v14M27 32.500l6 6 6-6"/></g>'), tylko_svg=True)
+
 # --- ramki okien (xfwm4): płaska belka, cienka żarowa kreska nad aktywnym oknem
 T = "usr/share/themes/Fury/xfwm4"
 for st, tlo, linia, gora in (("active", DNO, RAMKA, ZAR), ("inactive", TLO, LINIA, LINIA)):

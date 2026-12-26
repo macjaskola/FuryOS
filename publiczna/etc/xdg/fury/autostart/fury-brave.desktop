@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Install Brave
+Exec=/usr/lib/fury/brave skrot
+OnlyShowIn=XFCE;
+NoDisplay=true

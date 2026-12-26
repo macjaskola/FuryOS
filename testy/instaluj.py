@@ -8,7 +8,7 @@ EN = "en" in sys.argv; p = PC(arch, ram=2048, smp=4, dysk=d, bios=bios, dod="fur
 def z(s): n[0] += 1; p.zrzut(f"{o}/i{n[0]}-{s}.png")
 def dalej(): p.klawisz("alt", "n" if EN else "d"); time.sleep(1.3 * w)
 try:
-    p.konsola(60 * w); p.pierwsze(limit=60 * w); print("pulpit po", p.pulpit(60 * w)); time.sleep(5 * w); p.klik(65, 415, 2); time.sleep(2.5 * w); z("zgoda"); p.pisz("fury-haslo-1\n"); time.sleep(6 * w); z("powitanie"); print("ekran nie zgaśnie:", p.sh("systemd-inhibit --list --no-legend | grep -c FuryOS"), "|", p.x("xset q | grep -iE 'timeout|DPMS is'").replace("\n", " "), "|", p.sh("pgrep -fc -- 'screensaver-command --inhibit'"))
+    p.konsola(60 * w); p.pierwsze(limit=60 * w); print("pulpit po", p.pulpit(60 * w)); time.sleep(5 * w); p.klik(65, 537 if "brave" in p.sh("ls /home/fury/Pulpit /home/fury/Desktop 2>/dev/null") else 415, 2); time.sleep(2.5 * w); z("zgoda"); p.pisz("fury-haslo-1\n"); time.sleep(6 * w); z("powitanie"); print("ekran nie zgaśnie:", p.sh("systemd-inhibit --list --no-legend | grep -c FuryOS"), "|", p.x("xset q | grep -iE 'timeout|DPMS is'").replace("\n", " "), "|", p.sh("pgrep -fc -- 'screensaver-command --inhibit'"))
     dalej(); z("miejsce"); dalej(); z("klawiatura"); dalej(); time.sleep(2 * w); z("dysk")
     p.klik(316, 175); time.sleep(1.5 * w); z("wyczysc")
     if "podglad" in sys.argv: raise SystemExit

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Brave
+Name[pl]=Zainstaluj Brave
+Comment=Downloads the Brave browser from its makers
+Comment[pl]=Pobiera przeglądarkę Brave od jej autorów
+Exec=/usr/lib/fury/brave
+Icon=fury-brave
+Terminal=false
+StartupNotify=true
+Categories=Network;
+Keywords=browser;internet;web;
+Keywords[pl]=przeglądarka;internet;strony;

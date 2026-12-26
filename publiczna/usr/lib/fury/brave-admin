@@ -1,0 +1,70 @@
+#!/usr/bin/python3 -I
+"""Instaluje Brave z serwera autora. Okienko „Zainstaluj Brave” uruchamia to po podaniu hasła. Nie przyjmuje żadnych poleceń: zamknięcie wejścia w trakcie pobierania przerywa pracę."""
+import os, re, shutil, signal, subprocess, sys, tempfile, threading, urllib.request
+os.environ.update(PATH="/usr/sbin:/usr/bin", LC_ALL="C.UTF-8", DEBIAN_FRONTEND="noninteractive"); os.umask(0o022)
+ADRES = "https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg"; KLUCZ = "/usr/share/keyrings/brave-browser-archive-keyring.gpg"
+ZRODLO = "/etc/apt/sources.list.d/brave-browser.sources"; ZNACZNIK = "/var/lib/apt/periodic/update-success-stamp"; POTRZEBA = 750   # MB: paczka i rozpakowany program
+# odciski kluczy, którymi Brave podpisuje swoje programy; innym nie wierzymy, nawet z tego samego serwera
+ODCISKI = {"DBF1A116C220B8C7164F98230686B78420038257", "47D32A74E9A9E013A4B4926C68D513D36A73CD96", "B2A3DCA350E67256740DF904DE4EC67BE4B0DCA0"}
+TYLKO_BRAVE = ["-o", f"Dir::Etc::sourcelist={ZRODLO}", "-o", "Dir::Etc::sourceparts=/dev/null", "-o", "APT::Get::List-Cleanup=0"]
+apt, przerwane, wolno_przerwac = None, False, True
+
+def powiedz(*a):
+    try: print(*a, flush=True)
+    except OSError: pass   # okienko zniknęło; rozpoczętej instalacji to nie zatrzymuje
+def sprzataj():
+    if os.path.exists("/usr/bin/brave-browser-stable"): return
+    for f in (ZRODLO, KLUCZ): os.path.exists(f) and os.remove(f)
+    subprocess.run(["apt-get", "clean"])
+def koniec(kod): sprzataj(); sys.exit(kod)
+def pilnuj():
+    """Okienko zamknęło wejście: przerywamy pobieranie."""
+    global przerwane
+    while os.read(0, 4096): pass   # wprost, bo buforowane wejście wywraca Pythona przy wychodzeniu
+    if not wolno_przerwac: return
+    przerwane = True
+    if apt: apt.send_signal(signal.SIGINT)
+def uruchom(etap, *a):
+    global apt
+    r, w = os.pipe(); apt = subprocess.Popen(["apt-get", "-q", "-y", "-o", "DPkg::Lock::Timeout=300", "-o", f"APT::Status-Fd={w}", *a], stdin=subprocess.DEVNULL, stdout=sys.stderr, pass_fds=(w,)); os.close(w)
+    if przerwane: apt.send_signal(signal.SIGINT)
+    with os.fdopen(r) as f:
+        for l in f:
+            m = re.match(r"(?:dl|pm)status:[^:]*(?::[^:]*)?:([\d.]+):", l)
+            if m: powiedz(etap, m[1])
+    k = apt.wait(); apt = None; return k
+def klucz():
+    try: d = urllib.request.urlopen(ADRES, timeout=30).read(1 << 20)
+    except Exception: koniec(4)
+    with tempfile.TemporaryDirectory() as t:
+        g = ["gpg", "--homedir", t, "--batch", "--quiet", "--no-autostart"]; subprocess.run([*g, "--import"], input=d, stderr=subprocess.DEVNULL)
+        lista = subprocess.run([*g, "--with-colons", "--list-keys"], capture_output=True, text=True).stdout.splitlines(); nasze = {b.split(":")[9] for a, b in zip(lista, lista[1:]) if a.startswith("pub:") and b.startswith("fpr:")} & ODCISKI
+        if not nasze: koniec(5)
+        w = subprocess.run([*g, "--export", *(f"{o}!" for o in nasze)], capture_output=True).stdout
+    with open(KLUCZ, "wb") as f: f.write(w)
+def odswiez():
+    """Pyta tylko serwer Brave. Data „ostatniego sprawdzenia aktualizacji” w Centrum Furii dotyczy systemu, więc jej nie ruszamy."""
+    try: s = os.stat(ZNACZNIK)
+    except OSError: s = None
+    r = subprocess.run(["apt-get", "-q", "-o", "DPkg::Lock::Timeout=300", *TYLKO_BRAVE, "-o", "APT::Update::Error-Mode=any", "update"], stdin=subprocess.DEVNULL, capture_output=True, text=True); print(r.stdout, r.stderr, file=sys.stderr)
+    if s: os.utime(ZNACZNIK, ns=(s.st_atime_ns, s.st_mtime_ns))
+    elif os.path.exists(ZNACZNIK): os.remove(ZNACZNIK)
+    if r.returncode: koniec(5 if re.search(r"NO_PUBKEY|EXPKEYSIG|BADSIG|not signed|signature|OpenPGP", r.stderr) else 4)
+def menu():
+    """Ten sam opis w menu co w wersji z wbudowanym Brave."""
+    d = "/usr/local/share/applications"; os.makedirs(d, exist_ok=True); g, k, r = open("/usr/share/applications/brave-browser.desktop").read().partition("\n[Desktop Action")
+    g = re.sub(r"^(Comment|Name)(\[\w+\])?=.*\n?", "", g, flags=re.M).replace("[Desktop Entry]\n", "[Desktop Entry]\nName=Brave\nComment=Browse the web\nComment[pl]=Przeglądanie stron WWW\n", 1); open(f"{d}/brave-browser.desktop", "w").write(g + k + r)
+    open(f"{d}/com.brave.Browser.desktop", "w").write("[Desktop Entry]\nType=Application\nName=com.brave.Browser\nExec=true\nNoDisplay=true\n")
+    for f in ("/usr/share/applications/fury-brave.desktop", "/etc/xdg/fury/autostart/fury-brave.desktop"): os.path.exists(f) and os.remove(f)
+
+if __name__ == "__main__":
+    s = os.statvfs("/"); pam = int(re.search(r"MemAvailable:\s+(\d+)", open("/proc/meminfo").read())[1]) // 1024
+    if s.f_bavail * s.f_frsize >> 20 < POTRZEBA or "boot=live" in open("/proc/cmdline").read() and pam < POTRZEBA + 250: sys.exit(3)
+    threading.Thread(target=pilnuj, daemon=True).start(); powiedz("klucz"); klucz(); shutil.copyfile("/usr/share/fury/brave-browser.sources", ZRODLO)
+    odswiez()
+    if subprocess.run(["apt-get", "-s", "install", "brave-browser"], capture_output=True).returncode and uruchom("klucz", "update"): koniec(4)   # brakuje czegoś z Debiana, więc odświeżamy wszystko
+    powiedz("pobieranie", 0)
+    if uruchom("pobieranie", "--download-only", "install", "brave-browser") or przerwane: koniec(7 if przerwane else 4)
+    powiedz("instalacja", 0); wolno_przerwac = False; k = uruchom("instalacja", "--no-download", "install", "brave-browser")
+    if k or not os.path.exists("/usr/bin/brave-browser-stable"): koniec(6)
+    menu(); subprocess.run(["apt-get", "clean"])
