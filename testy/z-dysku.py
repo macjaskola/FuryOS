@@ -22,6 +22,6 @@ try:
         p.klawisz("alt", "f4"); p.qmp("system_powerdown"); time.sleep(4); p.klawisz("ret"); p.czekaj(lambda: not p.zyje(), 25); p.koniec()
         p = PC(arch, ram=1536, smp=2, dysk=f"{PROJ}/.warsztat/dysk-{arch}{'-bios' if bios else ''}.qcow2", plyta=False, bios=bios); start(N, zle=S); z("8-pulpit")
     else:
-        p.klawisz("alt", "f4"); time.sleep(w); p.klik(154, 778); time.sleep(3 * w); p.pisz("sudo sh /usr/share/fury/kontrola\n"); time.sleep(2 * w); p.pisz(H + "\n"); time.sleep(9 * w); z("6-kontrola"); p.klawisz("alt", "f4"); time.sleep(w)
-        p.klawisz("meta_l", "l"); time.sleep(2.5 * w); p.klawisz("shift"); time.sleep(2 * w); p.pisz("zle-haslo\n"); time.sleep(4 * w); z("7-blokada"); print("wpuszcza po złym haśle:", p.widac_pulpit()); p.pisz(H + "\n"); time.sleep(4 * w); print("wpuszcza po dobrym:", p.widac_pulpit())
+        p.klawisz("alt", "f4"); time.sleep(w); p.klawisz("meta_l", "l"); time.sleep(2.5 * w); p.klawisz("shift"); time.sleep(2 * w); p.pisz("zle-haslo\n"); time.sleep(4 * w); z("7-blokada"); print("wpuszcza po złym haśle:", p.widac_pulpit()); p.pisz(H + "\n"); time.sleep(4 * w); print("wpuszcza po dobrym:", p.czekaj(p.widac_pulpit, 10 * w) is not None); z("8-po-blokadzie")   # blokada przed terminalem: jego okno zasłania miejsce, po którym test poznaje pulpit
+        p.klik(154, 778); time.sleep(3 * w); p.pisz("sudo sh /usr/share/fury/kontrola\n"); time.sleep(2 * w); p.pisz(H + "\n"); time.sleep(9 * w); z("6-kontrola"); p.klawisz("alt", "f4"); time.sleep(w)
 finally: p.koniec()
