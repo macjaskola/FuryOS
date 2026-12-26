@@ -36,8 +36,7 @@ Instalator prosi o dwa hasła: do dysku (przy każdym włączeniu komputera) i d
 
 ## Wymagania
 
-- Procesor 64-bitowy: Core 2 Duo, Athlon 64 i nowsze. Pentium M i Core Duo z lat 2005-2006 są 32-bitowe i nie ruszą.
-- Brave potrzebuje procesora z SSE3. Nie mają go pierwsze Athlony 64 (sprzed 2005 roku), tam zainstaluj Firefoksa z programu Oprogramowanie.
+- Procesor 64-bitowy: Core 2 Duo, Athlon 64 i nowsze. 
 - 1 GB RAM na sam system i lekkie programy, 2 GB do wygodnego internetu.
 - 12 GB na dysku, 40 GB, jeśli doinstalujesz Metasploita i resztę dodatkowych narzędzi.
 
@@ -84,3 +83,8 @@ Po zmianach: `./zbuduj.sh szybko` (tylko wersja na Maca) albo `./zbuduj.sh` (obi
 ## Licencja
 
 Kod z tego repozytorium jest na licencji [GNU GPL 3.0](LICENSE): możesz go używać i zmieniać, ale jeśli rozdajesz swoją wersję, udostępnij też jej kod. Programy w gotowych obrazach mają własne licencje.
+
+
+## Specjalne dziękuję
+
+Wszystko to nie powstałoby, gdyby nie Claude Code. Tak więc dzięki sztuczna inteligencjo ;)
