@@ -1,54 +1,74 @@
 # FuryOS
 
-[Po polsku](CZYTAJ.md)
+[In English](README.en.md) · [Pobierz](https://github.com/macjaskola/FuryOS/releases) · [Instrukcja krok po kroku](CZYTAJ.md)
 
-FuryOS is a Debian 13 system for learning security and for everyday use. It runs on 64-bit computers from about 2006 on. It comes with 70 pentesting tools, each with a short description and a ready example. Metasploit, Burp Suite, ZAP and Ghidra can be added from the menu.
+![Pulpit FuryOS z otwartym menu](zrzuty/pulpit.jpg)
 
-Firefox is the default browser in the public version. An "Install Brave" icon on the desktop downloads Brave straight from its makers.
+FuryOS to system operacyjny do nauki cyberbezpieczeństwa i codziennej pracy, zbudowany na Debianie 13. Działa z pendrive'a albo z dysku, na 64-bitowych komputerach mniej więcej od 2006 roku. Mówi po polsku i po angielsku.
 
-The system speaks Polish and English. To start it in English, pick "Start FuryOS in English" in the boot menu.
+**To wersja testowa.** Działała dotąd tylko na maszynach wirtualnych, więc zanim ją zainstalujesz, wypróbuj ją z pendrive'a.
 
-## Try it
+## Nauka cyberbezpieczeństwa
 
-1. Download the `.iso` file from [Releases](https://github.com/macjaskola/FuryOS/releases): `amd64` for PCs, `arm64` for a virtual machine on an Apple silicon Mac.
-2. Write it to a USB stick of at least 4 GB with balenaEtcher. This erases the stick.
-3. Start the computer from the stick and set a password.
+W menu jest 70 narzędzi do pentestów, ułożonych tematami. Po kliknięciu otwiera się terminal z krótkim opisem i przykładem, który wstawisz strzałką w górę.
 
-Nothing is saved when FuryOS runs from a stick. Pull the stick out and the computer switches off. To keep your files, use "Install on a disk" on the desktop. "Erase disk" in the installer deletes everything on the disk you choose.
+![Terminal z opisem i przykładem użycia Nmapa](zrzuty/narzedzie.jpg)
 
-So far FuryOS has only been tested in virtual machines.
+Ćwiczyć możesz na Poligonie, czyli celowo dziurawym sklepie internetowym. Działa tylko na Twoim komputerze, więc wolno Ci go atakować.
 
-## Security
+![Poligon, czyli sklep OWASP Juice Shop, otwarty w przeglądarce](zrzuty/poligon.jpg)
 
-- One account with a password, no guest account, direct root login locked
-- Full disk encryption (LUKS2) offered by the installer
-- Firewall that drops incoming connections
-- Daily automatic updates from Debian after installation, and from Brave if you install it
-- Works with Secure Boot turned on
+Metasploita, Burp Suite, ZAP i Ghidrę doinstalujesz z menu. Potrzebują 15 GB wolnego miejsca.
 
-Fury Center shows the state of these protections and lets you change most of them. Its main shield is green only when everything on the list works or you've chosen to ignore a warning.
+Testuj tylko własny sprzęt, Poligon albo systemy, na które masz pisemną zgodę właściciela.
 
-Test only your own equipment, the built-in Training Ground, or systems whose owner has given you written permission.
+## Codzienna praca
 
-## Build it
+Na start masz Firefoksa, LibreOffice, odtwarzacz filmów i sklep z programami. Ikona „Zainstaluj Brave” na pulpicie pobiera tę przeglądarkę prosto od jej autorów.
 
-You need a Mac with Apple silicon and QEMU (`brew install qemu`).
+Menu, pasek zadań i skróty są podobne do tych z Windowsa: Windows + E otwiera pliki, Windows + L blokuje ekran, a Windows + strzałki układają okna obok siebie.
 
-    ./zbuduj.sh publiczny   # public version for PC and Mac: Firefox and the "Install Brave" icon
-    ./zbuduj.sh             # personal version for PC and Mac: Brave built in
-    ./zbuduj.sh szybko      # personal version, Mac only, for testing
-    ./uruchom.sh            # open the personal version in a window
+## Bezpieczeństwo
 
-The public images end up in `wynik/do-pobrania/`, the personal ones in `wynik/`. File names and code comments are in Polish.
+Centrum Furii pokazuje w jednym oknie, co chroni komputer, i pozwala większość z tego zmienić.
 
-## Credits
+![Centrum Furii z listą zabezpieczeń](zrzuty/centrum.jpg)
 
-FuryOS is an independent project. It isn't made or endorsed by Debian, Kali Linux or Brave. Programs come as built by Debian and Brave, and their source code is available from those projects. FuryOS changes settings, menu entries and some Polish translations, and leaves out most documentation and other languages to save space. The optional pentesting tools come from Kali Linux and run in a separate container.
+- Jest jedno konto z hasłem, bez gościa. Logowanie na konto root jest zablokowane.
+- Instalator od razu proponuje szyfrowanie dysku (LUKS2).
+- Zapora odrzuca połączenia przychodzące z sieci.
+- Po instalacji na dysku system codziennie sam pobiera poprawki z Debiana, a jeśli masz Brave, także od jej autorów.
+- FuryOS uruchamia się z włączonym Secure Boot.
 
-The first sketch of the logo and the dragon wallpaper were made with Canva AI. The logo was then redrawn as a vector.
+## Wypróbuj
+
+1. [Pobierz plik `.iso`](https://github.com/macjaskola/FuryOS/releases): `amd64` na zwykły komputer, `arm64` do maszyny wirtualnej na Macu z procesorem M1 lub nowszym.
+2. Nagraj go programem balenaEtcher na pendrive, co najmniej 4 GB. **Wszystko, co jest na pendrivie, zostanie skasowane.**
+3. Uruchom komputer z pendrive'a i ustaw hasło.
+
+System z pendrive'a niczego nie zapisuje, a po wyjęciu pendrive'a komputer od razu się wyłącza. Jeśli chcesz zachować swoje pliki, kliknij „Zainstaluj na dysku” na pulpicie. **Opcja „Wyczyść dysk” kasuje wszystko z wybranego dysku**, więc najpierw skopiuj ważne pliki.
+
+Wymagania i dokładniejszy opis są w [instrukcji](CZYTAJ.md).
+
+## Zbuduj samodzielnie
+
+Potrzebujesz Maca z procesorem M1 lub nowszym i programu QEMU (`brew install qemu`).
+
+    ./zbuduj.sh publiczny   # do rozdawania, na pecety i Maca: Firefox i ikona „Zainstaluj Brave”
+    ./zbuduj.sh             # dla siebie, na pecety i Maca: Brave wbudowane
+    ./zbuduj.sh szybko      # dla siebie, tylko na Maca, do prób
+    ./uruchom.sh            # otwiera wersję dla siebie w okienku
+
+Obrazy do rozdawania trafiają do `wynik/do-pobrania/`, a własne do `wynik/`.
+
+## Kto za tym stoi
+
+FuryOS to niezależny projekt. Debian, Kali Linux i Brave go nie tworzą ani nie firmują. Programy pochodzą w gotowej postaci od Debiana i Brave, i tam znajdziesz ich kod źródłowy. FuryOS zmienia ustawienia, menu i część polskich tłumaczeń, a żeby zająć mniej miejsca, pomija większość dokumentacji i pozostałe języki. Dodatkowe narzędzia do pentestów pochodzą z Kali Linuksa i działają w osobnym kontenerze.
+
+Pierwszy szkic logo i tapeta ze smokiem powstały w Canva AI. Logo zostało potem przerysowane jako grafika wektorowa.
 
 Made with love and free tokens with Claude Code. 
 
-## Licence
+## Licencja
 
-The code in this repository is available under the [GNU GPL 3.0](LICENSE). Programs included in the images keep their own licences.
+Kod z tego repozytorium jest na licencji [GNU GPL 3.0](LICENSE). Programy w gotowych obrazach mają własne licencje.
